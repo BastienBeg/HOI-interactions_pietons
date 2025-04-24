@@ -1,0 +1,9 @@
+{
+  "6802bf689a0c9ad496a5b499": {
+    "nom_image": "6802bf689a0c9ad496a5b499",
+    "chemin_image": "/home/bastien/fiftyone/coco-2017/validation/data/000000007977.jpg",
+    "type_image": "skateboard",
+    "masques": {
+      "person": [
+        {
+          "mask": 
