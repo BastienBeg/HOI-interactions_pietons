@@ -9,6 +9,9 @@ import cv2
 from matplotlib.widgets import Button
 import json
 import tqdm
+import base64
+from io import BytesIO
+import zlib
 
 # Télécharger COCO dataset
 dataset = foz.load_zoo_dataset(
@@ -52,6 +55,7 @@ def get_image_info(sample, type_objet):
             {"mask" : mask 2, "bbox" : [x2, y2, w2, h2] },...
         ]
     }
+    label: "using/passif"
     }
     """
     image_info = {
@@ -92,12 +96,6 @@ def save_image_raw_data(sample):
         print(f"Copié: {image_name}")
 
     return destination_path
-
-import numpy as np
-import json
-import base64
-from io import BytesIO
-import zlib
 
 def prepare_pour_json(data):
     """
