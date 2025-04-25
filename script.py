@@ -7,6 +7,8 @@ import numpy as np
 from PIL import Image
 import cv2
 from matplotlib.widgets import Button
+import json
+import tqdm
 
 # Télécharger COCO dataset
 dataset = foz.load_zoo_dataset(
@@ -91,6 +93,37 @@ def save_image_raw_data(sample):
 
     return destination_path
 
+def prepare_pour_json(data):
+    """
+    Convertit les objets non-sérialisables en JSON (comme les tableaux NumPy)
+    en types Python natifs qui peuvent être sérialisés.
+    
+    Args:
+        data: Le dictionnaire à convertir
+        
+    Returns:
+        Un dictionnaire qui peut être sérialisé en JSON
+    """
+    
+    if isinstance(data, dict):
+        return {k: prepare_pour_json(v) for k, v in data.items()}
+    elif isinstance(data, list):
+        return [prepare_pour_json(item) for item in data]
+    elif isinstance(data, np.ndarray):
+        # Convertir les tableaux numpy en listes Python
+        return data.tolist()
+    elif isinstance(data, np.bool_):
+        # Convertir les booléens numpy en booléens Python
+        return bool(data)
+    elif isinstance(data, (np.int_, np.intc, np.intp, np.int8, np.int16, np.int32, np.int64,
+                          np.uint8, np.uint16, np.uint32, np.uint64)):
+        # Convertir les entiers numpy en entiers Python
+        return int(data)
+    elif isinstance(data, (np.float_, np.float16, np.float32, np.float64)):
+        # Convertir les flottants numpy en flottants Python
+        return float(data)
+    else:
+        return data
 
 def selectionner_masques(sample, type_objet, alpha=0.7):
     """
@@ -495,11 +528,7 @@ def annoter_sample(data, alpha=0.5):
     return data
 
 
-import json
-import os
-import tqdm
-
-def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset=None):
+def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset):
     """
     Traite un nombre spécifié d'images du dataset, permet la sélection interactive
     des masques et sauvegarde les résultats dans un fichier JSON.
@@ -508,19 +537,11 @@ def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset=Non
         json_path (str): Chemin vers le fichier JSON où sauvegarder les résultats
         nb_images (int): Nombre d'images à traiter
         type_objet (str): Type d'objet à traiter (ex: "skateboard")
-        dataset: Dataset fiftyone (si None, utilisera le dataset global)
+        dataset: Dataset fiftyone
     
     Returns:
         dict: Dictionnaire contenant toutes les données traitées
     """
-    # Utiliser le dataset global si aucun n'est fourni
-    if dataset is None:
-        # S'assurer que la variable dataset est disponible dans l'espace global
-        try:
-            dataset
-        except NameError:
-            print("Erreur : Aucun dataset n'est disponible. Veuillez charger un dataset d'abord.")
-            return None
     
     # Charger le JSON existant ou créer un nouveau dictionnaire
     data = {}
@@ -537,21 +558,19 @@ def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset=Non
         os.makedirs(os.path.dirname(json_path), exist_ok=True)
     
     # Vérifier que nous n'avons pas dépassé le nombre d'images disponibles
-    # total_images = len(dataset)
-    # if nb_images > total_images:
-    #     print(f"Attention: Le dataset ne contient que {total_images} images. "
-    #           f"Traitement limité à {total_images} images.")
-    #     nb_images = total_images
+    total_images = len(dataset)
+    if nb_images > total_images:
+        print(f"Attention: Le dataset ne contient que {total_images} images. "
+              f"Traitement limité à {total_images} images.")
+        nb_images = total_images
     
     # Filtrer les images qui n'ont pas déjà été traitées
     images_a_traiter = []
-    i = 0
-    for sample in dataset:
+    for i, sample in enumerate(dataset):
         if i >= nb_images:
             break
         if sample.id not in data:
             images_a_traiter.append(sample)
-        i += 1
     
     print(f"Images à traiter: {len(images_a_traiter)} sur {nb_images} demandées.")
     
@@ -564,8 +583,13 @@ def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset=Non
             resultat = selectionner_masques(sample, type_objet)
             resultat_annoter = annoter_sample(resultat)
             # Ajouter le résultat au dictionnaire avec l'ID de l'image comme clé
-            data[sample.id] = resultat_annoter
-            
+            resultat_annoter["chemin_image"] = save_image_raw_data(sample)
+
+            # Convertir les données en un format compatible JSON
+            resultat_json_compatible = prepare_pour_json(resultat_annoter)
+    
+            data[sample.id] = resultat_json_compatible
+            # print(data)
             # Sauvegarder après chaque image (pour éviter la perte de données en cas d'erreur)
             with open(json_path, 'w', encoding='utf-8') as f:
                 json.dump(data, f, indent=2)
