@@ -93,10 +93,16 @@ def save_image_raw_data(sample):
 
     return destination_path
 
+import numpy as np
+import json
+import base64
+from io import BytesIO
+import zlib
+
 def prepare_pour_json(data):
     """
-    Convertit les objets non-sérialisables en JSON (comme les tableaux NumPy)
-    en types Python natifs qui peuvent être sérialisés.
+    Convertit les objets non-sérialisables en JSON en types Python natifs.
+    Encode les masques booléens de manière optimisée.
     
     Args:
         data: Le dictionnaire à convertir
@@ -104,26 +110,187 @@ def prepare_pour_json(data):
     Returns:
         Un dictionnaire qui peut être sérialisé en JSON
     """
-    
     if isinstance(data, dict):
-        return {k: prepare_pour_json(v) for k, v in data.items()}
+        result = {}
+        for k, v in data.items():
+            # Traitement spécial pour les masques
+            if k == 'mask' and isinstance(v, np.ndarray) and v.dtype == bool:
+                result[k] = encode_binary_mask(v)
+                result['_mask_encoding'] = 'compressed'  # Marqueur pour identifier la méthode d'encodage
+            else:
+                result[k] = prepare_pour_json(v)
+        return result
     elif isinstance(data, list):
         return [prepare_pour_json(item) for item in data]
     elif isinstance(data, np.ndarray):
-        # Convertir les tableaux numpy en listes Python
+        if data.dtype == bool:
+            # Encoder spécifiquement les tableaux booléens
+            return {
+                '_type': 'binary_mask', 
+                'data': encode_binary_mask(data),
+                'shape': data.shape
+            }
+        # Pour les autres types d'arrays
         return data.tolist()
     elif isinstance(data, np.bool_):
-        # Convertir les booléens numpy en booléens Python
         return bool(data)
     elif isinstance(data, (np.int_, np.intc, np.intp, np.int8, np.int16, np.int32, np.int64,
                           np.uint8, np.uint16, np.uint32, np.uint64)):
-        # Convertir les entiers numpy en entiers Python
         return int(data)
     elif isinstance(data, (np.float_, np.float16, np.float32, np.float64)):
-        # Convertir les flottants numpy en flottants Python
         return float(data)
     else:
         return data
+
+def encode_binary_mask(mask):
+    """
+    Encode un masque binaire (booléen) en utilisant compression zlib et encodage base64.
+    Cette méthode est bien plus simple et robuste que le RLE manuel.
+    
+    Args:
+        mask: Un array numpy de booléens
+        
+    Returns:
+        Un dictionnaire contenant les données encodées
+    """
+    # Convertir en uint8 (0 et 1)
+    mask_uint8 = mask.astype(np.uint8)
+    
+    # Compresser avec zlib
+    buffer = BytesIO()
+    np.save(buffer, mask_uint8)
+    compressed = zlib.compress(buffer.getvalue())
+    
+    # Encoder en base64
+    encoded = base64.b64encode(compressed).decode('ascii')
+    
+    return {
+        'compressed_data': encoded,
+        'shape': mask.shape
+    }
+
+def decode_binary_mask(encoded_data):
+    """
+    Décode un masque binaire à partir de sa représentation compressée.
+    
+    Args:
+        encoded_data: Dictionnaire contenant les données encodées et la forme
+        
+    Returns:
+        Un array numpy de booléens reconstituant le masque original
+    """
+    shape = encoded_data['shape']
+    compressed_data = encoded_data['compressed_data']
+    
+    # Décoder depuis base64
+    decoded_bytes = base64.b64decode(compressed_data)
+    
+    # Décompresser
+    decompressed = zlib.decompress(decoded_bytes)
+    
+    # Charger l'array
+    buffer = BytesIO(decompressed)
+    mask_uint8 = np.load(buffer)
+    
+    # Convertir en booléen
+    return mask_uint8.astype(bool)
+
+def charger_donnees_json(json_path):
+    """
+    Charge les données JSON et convertit les masques encodés en arrays numpy.
+    
+    Args:
+        json_path: Chemin vers le fichier JSON
+        
+    Returns:
+        Les données avec les masques décodés
+    """
+    with open(json_path, 'r', encoding='utf-8') as f:
+        data = json.load(f)
+    
+    return reconstituer_masques(data)
+
+def reconstituer_masques(data):
+    """
+    Reconstitue récursivement les masques booléens à partir des données encodées.
+    
+    Args:
+        data: Les données à traiter
+        
+    Returns:
+        Les données avec les masques reconstitués
+    """
+    if isinstance(data, dict):
+        # Cas pour les objets de type masque binaire
+        if '_type' in data and data['_type'] == 'binary_mask' and 'data' in data:
+            return decode_binary_mask(data['data'])
+        
+        # Cas pour les masques dans le format spécifique de l'objet
+        if 'mask' in data and '_mask_encoding' in data and data['_mask_encoding'] == 'compressed':
+            result = {k: reconstituer_masques(v) for k, v in data.items() 
+                     if k not in ['_mask_encoding']}
+            result['mask'] = decode_binary_mask(result['mask'])
+            return result
+        
+        return {k: reconstituer_masques(v) for k, v in data.items()}
+    elif isinstance(data, list):
+        return [reconstituer_masques(item) for item in data]
+    else:
+        return data
+
+# Fonction pour tester l'encodage et le décodage
+def test_mask_encoding():
+    """
+    Teste l'encodage et le décodage d'un masque pour vérifier que tout fonctionne correctement.
+    """
+    # Créer un masque de test
+    test_mask = np.zeros((100, 100), dtype=bool)
+    test_mask[30:70, 40:60] = True  # Rectangle au milieu
+    
+    # Encoder
+    encoded = encode_binary_mask(test_mask)
+    
+    # Décoder
+    decoded = decode_binary_mask(encoded)
+    
+    # Vérifier que le masque décodé est identique à l'original
+    are_equal = np.array_equal(test_mask, decoded)
+    
+    print(f"Test de l'encodage/décodage du masque: {'Réussi' if are_equal else 'Échoué'}")
+    if not are_equal:
+        diff_count = np.sum(test_mask != decoded)
+        print(f"Nombre de différences: {diff_count}")
+    
+    return are_equal
+
+# Fonction principale pour sauvegarder les données
+def sauvegarder_donnees(resultat_annoter, data, sample_id, json_path):
+    """
+    Prépare et sauvegarde les données au format JSON.
+    
+    Args:
+        resultat_annoter: Données à sauvegarder
+        data: Dictionnaire contenant toutes les données
+        sample_id: Identifiant de l'échantillon
+        json_path: Chemin du fichier JSON
+    """
+    # Préparer les données pour la sérialisation JSON
+    resultat_json_compatible = prepare_pour_json(resultat_annoter)
+    
+    # Ajouter au dictionnaire global
+    data[sample_id] = resultat_json_compatible
+    
+    # Sauvegarder
+    with open(json_path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, indent=2)
+        
+    return data
+
+# Exemple d'utilisation du système complet
+if __name__ == "__main__":
+    # Tester l'encodage des masques
+    test_mask_encoding()
+
 
 def selectionner_masques(sample, type_objet, alpha=0.7):
     """
@@ -579,24 +746,17 @@ def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset):
         print(f"\nTraitement de l'image: {sample.id}")
         
         # Appeler la fonction de sélection interactive
-        try:
-            resultat = selectionner_masques(sample, type_objet)
-            resultat_annoter = annoter_sample(resultat)
-            # Ajouter le résultat au dictionnaire avec l'ID de l'image comme clé
-            resultat_annoter["chemin_image"] = save_image_raw_data(sample)
+        # try:
+        resultat = selectionner_masques(sample, type_objet)
+        resultat_annoter = annoter_sample(resultat)
+        # Ajouter le résultat au dictionnaire avec l'ID de l'image comme clé
+        resultat_annoter["chemin_image"] = save_image_raw_data(sample)
 
-            # Convertir les données en un format compatible JSON
-            resultat_json_compatible = prepare_pour_json(resultat_annoter)
-    
-            data[sample.id] = resultat_json_compatible
-            # print(data)
-            # Sauvegarder après chaque image (pour éviter la perte de données en cas d'erreur)
-            with open(json_path, 'w', encoding='utf-8') as f:
-                json.dump(data, f, indent=2)
-            
-            print(f"Image {sample.id} traitée et sauvegardée.")
-        except Exception as e:
-            print(f"Erreur lors du traitement de l'image {sample.id}: {e}")
+        # Sauvegarder après chaque image (pour éviter la perte de données en cas d'erreur)
+        data = sauvegarder_donnees(resultat_annoter, data, sample.id, json_path)
+        print(f"Image {sample.id} traitée et sauvegardée.")
+        # except Exception as e:
+        #     print(f"Erreur lors du traitement de l'image {sample.id}: {e}")
             # Continuer avec l'image suivante
     
     print(f"\nTraitement terminé. {len(data)} images au total dans le fichier JSON.")
