@@ -36,6 +36,7 @@ def get_image_info(sample, type_objet):
     """
     # prendre un sample et enregistrer ses masques dans un dictionnaire
     {
+    id_image: 123456,
     nom_image: "image.jpg",
     chemin_image: "raw_images/image.jpg",
     type_image: "bicycle/skateboard",
@@ -52,7 +53,8 @@ def get_image_info(sample, type_objet):
     }
     """
     image_info = {
-        "nom_image": sample.id,
+        "id_image": sample.id,
+        "nom_image": os.path.basename(sample.filepath),
         "chemin_image": sample.filepath,
         "type_image": type_objet,
         "masques": {}
@@ -64,23 +66,31 @@ def get_image_info(sample, type_objet):
     
     return image_info
 
+def save_image_raw_data(sample):
+    """
+    Enregistre l'image dans le répertoire raw_data.
+    
+    Args:
+        sample: Un échantillon du dataset fiftyone
+    
+    Returns:
+        Le nouveau chemin de l'image enregistrée dans raw_data
+    """
+    # Créer un dossier pour les images extraites si il n'existe pas
+    if not os.path.exists("raw_images"):
+        os.makedirs("raw_images", exist_ok=True)
 
-
-# Créer un dossier pour les images extraites
-os.makedirs("raw_images", exist_ok=True)
-
-# Parcourir toutes les images et filtrer manuellement
-for sample in dataset:
-    # print(sample)
-    # for detection in sample.ground_truth.detections:
-    #     print(detection)
     # Copier l'image dans le dossier de destination
     sample_path = sample.filepath
     image_name = os.path.basename(sample_path)
     destination_path = os.path.join("raw_images", image_name)
+    
+    if not os.path.exists(destination_path):
+        shutil.copy(sample_path, destination_path)
+        print(f"Copié: {image_name}")
 
-info1 = get_image_info(dataset.first(), "skateboard")
-# dataset.first()
+    return destination_path
+
 
 def selectionner_masques(sample, type_objet, alpha=0.7):
     """
@@ -347,6 +357,144 @@ def afficher_resultat(donnees, type_objet, alpha=0.5):
 # donnees_selectionnees = selectionner_masques(dataset.first(), "skateboard")
 # print(donnees_selectionnees)
 
+
+def annoter_sample(data, alpha=0.5):
+    """
+    Affiche une image avec ses masques sélectionnés et permet à l'utilisateur
+    d'annoter l'image avec les étiquettes "using" ou "passif".
+    
+    Args:
+        data: Dictionnaire contenant les informations de l'image et les masques sélectionnés
+        alpha: La transparence des masques (par défaut: 0.5)
+    
+    Returns:
+        dict: Le dictionnaire d'entrée avec l'annotation ajoutée sous la clé "label"
+    """
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from PIL import Image
+    import cv2
+    from matplotlib.widgets import Button
+    
+    # Charger l'image originale
+    image_path = data["chemin_image"]
+    print(f"Chargement de l'image: {image_path}")
+    image = np.array(Image.open(image_path))
+    height, width = image.shape[:2]
+    
+    # Créer une copie de l'image pour y superposer tous les masques
+    image_with_masks = image.copy()
+    
+    # Variable pour stocker l'annotation choisie
+    annotation = [None]
+    
+    # Fonction pour appliquer un masque sur l'image
+    def apply_mask(image_with_masks, mask_data, color, alpha):
+        # Récupérer le masque et la bbox
+        mask = mask_data["mask"]
+        bbox = mask_data["bbox"]
+        
+        # Extraire les coordonnées de la bbox
+        x, y, w, h = bbox
+        
+        # Convertir les coordonnées normalisées en coordonnées d'image
+        x_min = int(x * width)
+        y_min = int(y * height)
+        x_max = int((x + w) * width)
+        y_max = int((y + h) * height)
+        
+        # Redimensionner le masque à la taille de la bbox
+        mask_resized = cv2.resize(mask.astype(np.uint8), (x_max - x_min, y_max - y_min))
+        
+        # Créer un masque vide de la taille de l'image
+        full_mask = np.zeros((height, width), dtype=np.uint8)
+        
+        # Placer le masque redimensionné dans le masque complet
+        # S'assurer que nous ne dépassons pas les limites de l'image
+        y_max = min(y_max, height)
+        x_max = min(x_max, width)
+        mask_height, mask_width = mask_resized.shape[:2]
+        mask_height = min(mask_height, y_max - y_min)
+        mask_width = min(mask_width, x_max - x_min)
+        
+        full_mask[y_min:y_min+mask_height, x_min:x_min+mask_width] = mask_resized[:mask_height, :mask_width]
+        
+        # Appliquer une couleur semi-transparente aux zones de masque
+        overlay = image_with_masks.copy()
+        overlay[full_mask > 0] = color
+        result = cv2.addWeighted(overlay, alpha, image_with_masks, 1 - alpha, 0)
+        
+        # Dessiner le rectangle de la bbox
+        cv2.rectangle(result, (x_min, y_min), (x_max, y_max), color, 2)
+        
+        return result
+    
+    # Appliquer les masques de personnes (en rouge)
+    if "person" in data["masques"] and data["masques"]["person"]:
+        for mask_data in data["masques"]["person"]:
+            image_with_masks = apply_mask(image_with_masks, mask_data, [255, 0, 0], alpha)  # Rouge pour les personnes
+    
+    # Appliquer les masques d'objets (en bleu)
+    type_objet = data["type_image"]
+    if type_objet in data["masques"] and data["masques"][type_objet]:
+        for mask_data in data["masques"][type_objet]:
+            image_with_masks = apply_mask(image_with_masks, mask_data, [0, 0, 255], alpha)  # Bleu pour les objets
+    
+    # Créer la figure et les boutons pour l'annotation
+    fig, ax = plt.subplots(figsize=(10, 8))
+    plt.subplots_adjust(bottom=0.2)
+    
+    # Fonction pour le bouton "using"
+    def on_using(event):
+        annotation[0] = "using"
+        plt.close(fig)
+    
+    # Fonction pour le bouton "passif"
+    def on_passif(event):
+        annotation[0] = "passif"
+        plt.close(fig)
+    
+    # Afficher l'image avec les masques
+    ax.imshow(image_with_masks)
+    ax.set_title(f"Annotez l'image: {data['nom_image']}")
+    ax.axis('off')
+    
+    # Ajouter une légende pour les couleurs
+    ax.text(10, 30, "Personne", color='red', fontsize=12, weight='bold', 
+            bbox=dict(facecolor='white', alpha=0.7))
+    ax.text(10, 60, f"{type_objet}", color='blue', fontsize=12, weight='bold',
+            bbox=dict(facecolor='white', alpha=0.7))
+    
+    # Ajouter les boutons
+    ax_using = plt.axes([0.3, 0.05, 0.15, 0.075])
+    ax_passif = plt.axes([0.55, 0.05, 0.15, 0.075])
+    
+    btn_using = Button(ax_using, 'Using', color='lightgreen')
+    btn_passif = Button(ax_passif, 'Passif', color='lightcoral')
+    
+    btn_using.on_clicked(on_using)
+    btn_passif.on_clicked(on_passif)
+    
+    # Ajouter du texte explicatif
+    fig.text(0.5, 0.12, "Choisissez 'Using' si la personne utilise activement l'objet\n"
+             "Choisissez 'Passif' si la personne n'interagit pas avec l'objet", 
+             ha='center', fontsize=10)
+    
+    plt.tight_layout(rect=[0, 0.15, 1, 1])
+    plt.show()
+    
+    # Vérifier si une annotation a été choisie
+    if annotation[0] is None:
+        print("Aucune annotation n'a été sélectionnée. L'image ne sera pas annotée.")
+        return data
+    
+    # Ajouter l'annotation au dictionnaire
+    data["label"] = annotation[0]
+    print(f"Image annotée comme: {annotation[0]}")
+    
+    return data
+
+
 import json
 import os
 import tqdm
@@ -414,9 +562,9 @@ def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset=Non
         # Appeler la fonction de sélection interactive
         try:
             resultat = selectionner_masques(sample, type_objet)
-            
+            resultat_annoter = annoter_sample(resultat)
             # Ajouter le résultat au dictionnaire avec l'ID de l'image comme clé
-            data[sample.id] = resultat
+            data[sample.id] = resultat_annoter
             
             # Sauvegarder après chaque image (pour éviter la perte de données en cas d'erreur)
             with open(json_path, 'w', encoding='utf-8') as f:
@@ -447,6 +595,9 @@ def charger_donnees_json(json_path):
         print(f"Le fichier {json_path} n'existe pas.")
         return {}
 
+
+
+
 # Exemple d'utilisation
 json_path = "data/dataset.json"
 donnees = traiter_et_sauvegarder_dataset(json_path, 5, "skateboard", dataset)
@@ -456,3 +607,6 @@ donnees = traiter_et_sauvegarder_dataset(json_path, 5, "skateboard", dataset)
 
 # Pour charger les données sans traitement
 # donnees = charger_donnees_json(json_path)
+
+# data_annoté = annoter_sample(data)
+# print(data_annoté["label"])  # Affiche l'annotation choisie
