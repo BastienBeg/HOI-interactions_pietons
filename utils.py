@@ -721,7 +721,9 @@ def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset):
     for i, sample in enumerate(dataset):
         if i >= nb_images:
             break
-        if sample.id not in data:
+        image_number = sample.filepath.split("/")[-1].split(".")[0]
+        print("image number : ",image_number)
+        if image_number not in data:
             images_a_traiter.append(sample)
     
     print(f"Images à traiter: {len(images_a_traiter)} sur {nb_images} demandées.")
