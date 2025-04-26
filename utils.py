@@ -400,11 +400,10 @@ def selectionner_masques(sample, type_objet, alpha=0.7):
         resultat["masques"][type_objet] = [selections[type_objet]]
     
     # Afficher une prévisualisation du résultat
-    afficher_resultat(resultat, type_objet, alpha)
-    
+    visualiser_sample(resultat, type_objet, alpha)
     return resultat
 
-def afficher_resultat(donnees, type_objet, alpha=0.5):
+def visualiser_sample(donnees, type_objet, alpha=0.5):
     """
     Affiche le résultat de la sélection des masques.
     

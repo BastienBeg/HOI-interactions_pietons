@@ -4,8 +4,9 @@
 
 - [x] Corriger le scirpt pour qu'il charge les images dans un dossier avec un nom qui se trouve dans la structure de donnée associé
 - [x] Corriger le scirpt pour qu'il charge bien les données dans le Json
-- [ ] Fix le décodage des masques 
+- [x] Fix le décodage des masques 
 - [ ] Faire des fonctions pour load le dataset avec les fichiers qu'on a créé
+- [ ] Annoter les 600 images
 
 - [ ] Analyser le modèle qu'on a pour le rapport
 
