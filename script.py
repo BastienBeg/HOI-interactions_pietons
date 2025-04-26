@@ -11,7 +11,6 @@ dataset = foz.load_zoo_dataset(
     shuffle=True
 )
 
-
 # Exemple d'utilisation
 json_path = "data/dataset.json"
 donnees = utils.traiter_et_sauvegarder_dataset(json_path, len(dataset), "skateboard", dataset)
