@@ -95,7 +95,7 @@ def download_raw_images():
     Télécharge les images du dataset depuis le fichier dataset.json.
     Stocke les images dans raw_images.
     """
-    
+
     os.makedirs("raw_images", exist_ok=True)
     with open('data/dataset.json') as f:
         data = json.load(f)
@@ -252,6 +252,19 @@ def charger_donnees_json(json_path):
         data = json.load(f)
     
     return reconstituer_masques(data)
+
+def merge_datasets(file1, file2):
+    if not os.path.exists(file1) or not os.path.exists(file2):
+        print("One of the two files doesn't exist")
+    with open(file1, "r") as f1:
+        dataset1 = json.load(f1)
+    with open(file2, "r") as f2:
+        dataset2 = json.load(f2)
+    total_dataset = dataset1
+    for img in dataset2:
+        total_dataset[img] = dataset2[img]
+    with open("data/merged_dataset.json", "w") as merged_dataset:
+        json.dump(total_dataset, merged_dataset)
 
 # Fonction principale pour sauvegarder les données
 def sauvegarder_donnees(resultat_annoter, data, sample_id, json_path):
