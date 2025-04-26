@@ -165,7 +165,6 @@ def decode_binary_mask(encoded_data):
     Returns:
         Un array numpy de booléens reconstituant le masque original
     """
-    shape = encoded_data['shape']
     compressed_data = encoded_data['compressed_data']
     
     # Décoder depuis base64
@@ -719,20 +718,4 @@ def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset):
     print(f"\nTraitement terminé. {len(data)} images au total dans le fichier JSON.")
     return data
 
-def charger_donnees_json(json_path):
-    """
-    Charge les données d'un fichier JSON.
-    
-    Args:
-        json_path (str): Chemin vers le fichier JSON
-    
-    Returns:
-        dict: Dictionnaire contenant les données
-    """
-    if os.path.exists(json_path):
-        with open(json_path, 'r', encoding='utf-8') as f:
-            return json.load(f)
-    else:
-        print(f"Le fichier {json_path} n'existe pas.")
-        return {}
 
