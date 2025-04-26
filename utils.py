@@ -309,8 +309,9 @@ def selectionner_masques(sample, type_objet, alpha=0.7):
             print(f"Aucun masque disponible pour '{categorie}'")
             return None
         
+        # On spécifie qu'on évite person pour pouvoir skip 
         n_masques = len(masques)
-        if n_masques == 1:
+        if n_masques == 1 and categorie != "person":
             print(f"Un seul masque disponible pour '{categorie}', sélectionné automatiquement")
             return masques[0]
         
