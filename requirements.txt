@@ -6,3 +6,4 @@ tqdm
 pycocotools
 ipykernel
 requests
+parse
