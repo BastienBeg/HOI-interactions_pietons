@@ -91,6 +91,11 @@ def save_image_raw_data(sample):
     return destination_path
 
 def download_raw_images():
+    """
+    Télécharge les images du dataset depuis le fichier dataset.json.
+    Stocke les images dans raw_images.
+    """
+    
     os.makedirs("raw_images", exist_ok=True)
     with open('data/dataset.json') as f:
         data = json.load(f)
@@ -104,6 +109,9 @@ def download_raw_images():
             img_data = response.content
             with open(img_from_json["chemin_image"], 'wb') as img:
                 img.write(img_data)
+                print(f"Downloaded image {img_from_json["nom_image"]} and saved as {img_from_json["chemin_image"]}")
+        else:
+            print(f"{img_from_json["chemin_image"]} already exists")
 
 def prepare_pour_json(data):
     """
