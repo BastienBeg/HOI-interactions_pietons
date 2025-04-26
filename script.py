@@ -6,15 +6,14 @@ dataset = foz.load_zoo_dataset(
     "coco-2017",
     split="validation",
     label_types=["segmentations"],  # <= obligatoire
-    classes=["person", "skateboard"],
-    max_samples=16,  # pour tester
+    classes=["person", "bicycle"],
+    max_samples=400,  # pour tester
     shuffle=True
 )
 
-
 # Exemple d'utilisation
 json_path = "data/dataset.json"
-donnees = utils.traiter_et_sauvegarder_dataset(json_path, 10, "skateboard", dataset)
+donnees = utils.traiter_et_sauvegarder_dataset(json_path, len(dataset), "skateboard", dataset)
 
 # Pour reprendre un traitement interrompu plus tard
 # donnees = utils.traiter_et_sauvegarder_dataset(json_path, 10, "skateboard")  # Traitera 5 images supplémentaires
