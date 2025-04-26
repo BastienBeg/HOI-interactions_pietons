@@ -10,6 +10,8 @@ import tqdm
 import base64
 from io import BytesIO
 import zlib
+import parse
+
 
 def get_masks(sample, type_object):
     """
@@ -32,6 +34,7 @@ def get_image_info(sample, type_objet):
     id_image: 123456,
     nom_image: "image.jpg",
     chemin_image: "raw_images/image.jpg",
+    url_coco : "http://images.cocodataset.org/val2017/000000123456.jpg",
     type_image: "bicycle/skateboard",
     masques: {
         "person": [
@@ -47,9 +50,10 @@ def get_image_info(sample, type_objet):
     }
     """
     image_info = {
-        "id_image": sample.id,
+        "id_image": parse.parse("{n}.jpg", os.path.basename(sample.filepath)).named["n"],
         "nom_image": os.path.basename(sample.filepath),
         "chemin_image": sample.filepath,
+        "url_coco": f"http://images.cocodataset.org/val2017/{os.path.basename(sample.filepath)}",
         "type_image": type_objet,
         "masques": {}
     }
@@ -315,7 +319,7 @@ def selectionner_masques(sample, type_objet, alpha=0.7):
         # Afficher chaque masque dans un subplot
         for i, mask_data in enumerate(masques):
             # Récupérer le masque et la bbox
-            print(mask_data)
+            # print(mask_data)
             mask = mask_data["mask"]
             bbox = mask_data["bbox"]
             
@@ -386,12 +390,8 @@ def selectionner_masques(sample, type_objet, alpha=0.7):
         selections[type_objet] = object_mask
     
     # Créer un nouveau dictionnaire avec les masques sélectionnés
-    resultat = {
-        "nom_image": donnees["nom_image"],
-        "chemin_image": donnees["chemin_image"],
-        "type_image": donnees["type_image"],
-        "masques": {}
-    }
+    resultat = donnees.copy()
+    resultat["masques"] = {}
     
     # Ajouter les masques sélectionnés au résultat
     if selections["person"]:
@@ -525,11 +525,6 @@ def annoter_sample(data, alpha=0.5):
     Returns:
         dict: Le dictionnaire d'entrée avec l'annotation ajoutée sous la clé "label"
     """
-    import matplotlib.pyplot as plt
-    import numpy as np
-    from PIL import Image
-    import cv2
-    from matplotlib.widgets import Button
     
     # Charger l'image originale
     image_path = data["chemin_image"]
@@ -708,8 +703,10 @@ def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset):
         resultat_annoter["chemin_image"] = save_image_raw_data(sample)
 
         # Sauvegarder après chaque image (pour éviter la perte de données en cas d'erreur)
-        data = sauvegarder_donnees(resultat_annoter, data, sample.id, json_path)
-        print(f"Image {sample.id} traitée et sauvegardée.")
+        # print("dico resultant",resultat_annoter)
+        id = resultat_annoter["id_image"]
+        data = sauvegarder_donnees(resultat_annoter, data, id, json_path)
+        print(f"Image {id} traitée et sauvegardée.")
         # except Exception as e:
         #     print(f"Erreur lors du traitement de l'image {sample.id}: {e}")
             # Continuer avec l'image suivante
