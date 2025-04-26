@@ -679,6 +679,31 @@ def annoter_sample(data, alpha=0.5):
     
     return data
 
+def add_to_skipfile(image_number):
+    """
+    Ajoute le numéro d'image à un fichier de saut pour éviter de le traiter à nouveau.
+    
+    Args:
+        image_number (str): Numéro de l'image à ajouter
+    """
+    with open("data/skipfile.txt", "a") as f:
+        f.write(f"{image_number}\n")
+    # print(f"Image {image_number} ajoutée au fichier de saut.")
+
+def get_skip_list():
+    """
+    Récupère les numéros d'images à ignorer depuis le fichier de saut.
+    
+    Returns:
+        set: Un ensemble contenant les numéros d'images à ignorer
+    """
+    if not os.path.exists("data/skipfile.txt"):
+        return set()
+    
+    with open("data/skipfile.txt", "r") as f:
+        skip_images = {line.strip() for line in f}
+    
+    return skip_images
 
 def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset):
     """
@@ -718,12 +743,14 @@ def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset):
     
     # Filtrer les images qui n'ont pas déjà été traitées
     images_a_traiter = []
+    skiplist = get_skip_list()
     for i, sample in enumerate(dataset):
         if i >= nb_images:
             break
         image_number = sample.filepath.split("/")[-1].split(".")[0]
         print("image number : ",image_number)
-        if image_number not in data:
+        
+        if image_number not in data and image_number not in skiplist:
             images_a_traiter.append(sample)
     
     print(f"Images à traiter: {len(images_a_traiter)} sur {nb_images} demandées.")
@@ -738,6 +765,8 @@ def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset):
 
         if resultat is None:
             print("Image ignorée.")
+            image_number = sample.filepath.split("/")[-1].split(".")[0]
+            add_to_skipfile(image_number)
             continue
         # Annoter le sample avec l'annotation choisie
 
