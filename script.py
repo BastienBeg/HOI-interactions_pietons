@@ -14,14 +14,14 @@ dataset = foz.load_zoo_dataset(
 
 # Exemple d'utilisation
 json_path = "data/dataset.json"
-# donnees = utils.traiter_et_sauvegarder_dataset(json_path, 5, "skateboard", dataset)
+donnees = utils.traiter_et_sauvegarder_dataset(json_path, 5, "skateboard", dataset)
 
 # Pour reprendre un traitement interrompu plus tard
-# donnees = traiter_et_sauvegarder_dataset(json_path, 10, "skateboard")  # Traitera 5 images supplémentaires
+# donnees = utils.traiter_et_sauvegarder_dataset(json_path, 10, "skateboard")  # Traitera 5 images supplémentaires
 
 # Pour charger les données sans traitement
-donnees = utils.charger_donnees_json(json_path)
-print(donnees)  # Affiche les données chargées
+# donnees = utils.charger_donnees_json(json_path)
+# print(donnees)  # Affiche les données chargées
 
 # data_annoté = annoter_sample(data)
 # print(data_annoté["label"])  # Affiche l'annotation choisie
