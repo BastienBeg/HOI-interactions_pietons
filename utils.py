@@ -85,6 +85,23 @@ def save_image_raw_data(sample):
 
     return destination_path
 
+def download_raw_images():
+    import requests
+
+    with open('data/dataset.json') as f:
+        data = json.load(f)
+    for image in data:
+        img_from_json = data[image]
+        if not os.path.exists(img_from_json.chemin_image):
+            try:
+                response = requests.get(data[image].coco_url)
+            except requests.exceptions.RequestException as e:
+                raise(e)
+            
+            img_data = response.content
+            with open(img_from_json.chemin_image, 'wb') as img:
+                img.write(img_data)
+
 def prepare_pour_json(data):
     """
     Convertit les objets non-sérialisables en JSON en types Python natifs.
