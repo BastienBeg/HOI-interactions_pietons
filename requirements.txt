@@ -1,0 +1,5 @@
+matplotlib
+fiftyone
+numpy
+opencv-python
+tqdm
