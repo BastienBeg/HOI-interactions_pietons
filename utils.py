@@ -299,9 +299,10 @@ def selectionner_masques(sample, type_objet, alpha=0.7):
         
         # Variable pour stocker l'index du masque sélectionné
         selected_idx = [None]
+        skip = [False]
         
         # Fonction appelée lors d'un clic sur un masque
-        def on_click(event):
+        def on_mask_click(event):
             for i, ax in enumerate(axes):
                 if ax == event.inaxes:
                     selected_idx[0] = i
@@ -314,6 +315,10 @@ def selectionner_masques(sample, type_objet, alpha=0.7):
         
         # Fonction pour valider la sélection
         def on_validate(event):
+            plt.close(fig)
+
+        def on_skip(event):
+            skip[0] = True
             plt.close(fig)
         
         # Afficher chaque masque dans un subplot
@@ -364,16 +369,25 @@ def selectionner_masques(sample, type_objet, alpha=0.7):
         
         # Ajouter un bouton de validation
         plt.subplots_adjust(bottom=0.2)
-        validate_ax = plt.axes([0.45, 0.05, 0.1, 0.075])
+        validate_ax = plt.axes([0.39, 0.05, 0.1, 0.075])
         validate_button = Button(validate_ax, 'Valider')
         validate_button.on_clicked(on_validate)
+
+        # Button de skip
+
+        skip_ax = plt.axes([0.51, 0.05, 0.1, 0.075])
+        skip_button = Button(skip_ax, 'Skip')
+        skip_button.on_clicked(on_skip)
         
         # Connecter la fonction de clic à la figure
-        cid = fig.canvas.mpl_connect('button_press_event', on_click)
+        cid = fig.canvas.mpl_connect('button_press_event', on_mask_click)
         
         plt.tight_layout(rect=[0, 0.1, 1, 0.95])
         plt.show()
         
+        print("kip", skip)
+        if skip[0]:
+            return None
         # Retourner le masque sélectionné ou le premier par défaut
         if selected_idx[0] is not None:
             return masques[selected_idx[0]]
@@ -389,6 +403,8 @@ def selectionner_masques(sample, type_objet, alpha=0.7):
         object_mask = afficher_et_choisir(donnees["masques"][type_objet], type_objet)
         selections[type_objet] = object_mask
     
+    if selections["person"] is None or selections[type_objet] is None:
+        return None
     # Créer un nouveau dictionnaire avec les masques sélectionnés
     resultat = donnees.copy()
     resultat["masques"] = {}
@@ -507,11 +523,6 @@ def visualiser_sample(donnees, type_objet, alpha=0.5):
     plt.axis('off')
     plt.tight_layout()
     plt.show()
-
-# Exemple d'utilisation
-# donnees_selectionnees = selectionner_masques(dataset.first(), "skateboard")
-# print(donnees_selectionnees)
-
 
 def annoter_sample(data, alpha=0.5):
     """
@@ -698,6 +709,12 @@ def traiter_et_sauvegarder_dataset(json_path, nb_images, type_objet, dataset):
         # Appeler la fonction de sélection interactive
         # try:
         resultat = selectionner_masques(sample, type_objet)
+
+        if resultat is None:
+            print("Image ignorée.")
+            continue
+        # Annoter le sample avec l'annotation choisie
+
         resultat_annoter = annoter_sample(resultat)
         # Ajouter le résultat au dictionnaire avec l'ID de l'image comme clé
         resultat_annoter["chemin_image"] = save_image_raw_data(sample)

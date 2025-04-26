@@ -5,7 +5,7 @@
 - [x] Corriger le scirpt pour qu'il charge les images dans un dossier avec un nom qui se trouve dans la structure de donnée associé
 - [x] Corriger le scirpt pour qu'il charge bien les données dans le Json
 - [x] Fix le décodage des masques 
-- [ ] Faire des fonctions pour load le dataset avec les fichiers qu'on a créé
+- [x] Faire des fonctions pour load le dataset avec les fichiers qu'on a créé
 - [ ] Annoter les 600 images
 
 - [ ] Analyser le modèle qu'on a pour le rapport
@@ -18,6 +18,7 @@ Actuellement le script permet de charger un dataset de fiftyone et d'afficher le
     id_image: 123456,
     nom_image: "image.jpg",
     chemin_image: "raw_images/image.jpg",
+    url_coco : "http://images.cocodataset.org/val2017/000000123456.jpg",
     type_image: "bicycle/skateboard",
     masques: {
         "person": [
