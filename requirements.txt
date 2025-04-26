@@ -3,3 +3,5 @@ fiftyone
 numpy
 opencv-python
 tqdm
+pycocotools
+ipykernel
