@@ -11,6 +11,7 @@ import base64
 from io import BytesIO
 import zlib
 import parse
+import requests
 
 
 def get_masks(sample, type_object):
@@ -88,6 +89,29 @@ def save_image_raw_data(sample):
         print(f"Copié: {image_name}")
 
     return destination_path
+
+def download_raw_images():
+    """
+    Télécharge les images du dataset depuis le fichier dataset.json.
+    Stocke les images dans raw_images.
+    """
+    
+    os.makedirs("raw_images", exist_ok=True)
+    with open('data/dataset.json') as f:
+        data = json.load(f)
+    for image in data:
+        img_from_json = data[image]
+        if not os.path.exists(img_from_json["chemin_image"]):
+            try:
+                response = requests.get(img_from_json["url_coco"])
+            except requests.exceptions.RequestException as e:
+                raise(e)
+            img_data = response.content
+            with open(img_from_json["chemin_image"], 'wb') as img:
+                img.write(img_data)
+                print(f"Downloaded image {img_from_json["nom_image"]} and saved as {img_from_json["chemin_image"]}")
+        else:
+            print(f"{img_from_json["chemin_image"]} already exists")
 
 def prepare_pour_json(data):
     """

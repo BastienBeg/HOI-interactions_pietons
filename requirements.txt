@@ -5,3 +5,5 @@ opencv-python
 tqdm
 pycocotools
 ipykernel
+requests
+parse
