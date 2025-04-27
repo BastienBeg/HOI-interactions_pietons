@@ -7,3 +7,4 @@ pycocotools
 ipykernel
 requests
 parse
+requests_futures
