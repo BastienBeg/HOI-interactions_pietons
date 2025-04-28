@@ -6,9 +6,8 @@
 - [x] Corriger le scirpt pour qu'il charge bien les données dans le Json
 - [x] Fix le décodage des masques 
 - [x] Faire des fonctions pour load le dataset avec les fichiers qu'on a créé
-- [ ] Annoter les 600 images
-
-- [ ] Analyser le modèle qu'on a pour le rapport
+- [x] Annoter les 600 images
+- [x] Analyser le modèle qu'on a pour le rapport
 
 ## Explication
 
