@@ -724,18 +724,12 @@ def annotate_sample(data, alpha=0.5):
     # Ajouter les boutons
     ax_using = plt.axes([0.3, 0.05, 0.15, 0.075])
     ax_passif = plt.axes([0.55, 0.05, 0.15, 0.075])
-    ax_show = plt.axes([0.15, 0.05, 0.15, 0.075])
     
     btn_using = Button(ax_using, 'Using', color='lightgreen')
     btn_passif = Button(ax_passif, 'Passif', color='lightcoral')
     
     btn_using.on_clicked(on_using)
     btn_passif.on_clicked(on_passif)
-    
-    # Ajouter du texte explicatif
-    fig.text(0.5, 0.12, "Choisissez 'Using' si la personne utilise activement l'objet\n"
-             "Choisissez 'Passif' si la personne n'interagit pas avec l'objet", 
-             ha='center', fontsize=10)
     
     plt.tight_layout(rect=[0, 0.15, 1, 1])
     plt.show()
