@@ -2,3 +2,4 @@ venv/
 raw_images/
 __pycache__/
 data/skipfile.txt
+mask-r-cnn/data/

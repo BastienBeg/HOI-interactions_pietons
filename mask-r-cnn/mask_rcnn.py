@@ -5,6 +5,8 @@ from torchvision.models.detection.roi_heads import RoIHeads
 from torchvision.ops import MultiScaleRoIAlign
 from typing import Dict, List, Tuple, Optional
 import hoi_head
+from torchvision.ops import box_iou
+
 
 class MaskRCNNWithHOI(nn.Module):
     """
@@ -65,10 +67,11 @@ class MaskRCNNWithHOI(nn.Module):
         detections = self.maskrcnn.transform.postprocess(detections, images.image_sizes, original_image_sizes)
         
         # Extraction des features HOI
-        hoi_features = self._extract_hoi_features(features, detections, images.image_sizes)
+        hoi_features = self._extract_hoi_features(features, detections, original_image_sizes)
         
         detections = self._add_hoi_outputs(detections, hoi_features)
         
+
         return detections
     
     def _extract_hoi_features(self, features: Dict[str, torch.Tensor], 
@@ -111,6 +114,7 @@ class MaskRCNNWithHOI(nn.Module):
             if person_mask.sum() > 0:
                 person_boxes = boxes[person_mask]
                 # Normaliser les boxes par rapport à la taille de l'image
+                # print(h, w)
                 h, w = image_sizes[batch_idx]
                 person_boxes = person_boxes / torch.tensor([w, h, w, h], device=boxes.device)
                 
@@ -239,7 +243,7 @@ class MaskRCNNWithHOI(nn.Module):
             hoi_features: dict de _extract_hoi_features
             
         Returns:
-            detections avec 'hoi_logits' et 'pair_boxes' ajoutés
+            detections avec 'hoi_logits', 'pair_boxes' et 'objet_class' ajoutés
         """
         for batch_idx, detection in enumerate(detections):
             h_feats, o_feats, h_boxes, o_boxes = self._get_feateures_per_img(hoi_features, batch_idx)
@@ -251,8 +255,50 @@ class MaskRCNNWithHOI(nn.Module):
             
             # Créer les paires pour la tête HOI
             hoi_logits, hoi_pair_boxes = self.hoi_head(h_feats, o_feats, h_boxes, o_boxes)
-            
+
+            # Ajouter la classe de l'objet principal (bicycle ou skateboard)
+            main_object_class = self._get_main_object_class(hoi_logits, hoi_pair_boxes, detection)
+
+            detection['object_class'] = main_object_class
             detection['hoi_logits'] = hoi_logits
             detection['pair_boxes'] = hoi_pair_boxes
         
         return detections
+
+    # retrouver la classe de la paire HOI principale
+    def _get_main_object_class(self, hoi_logits: torch.Tensor, paire_boxes, detections) -> torch.Tensor:
+        """
+        Retrouve la classe de l'objet (vélo (2) ou skate(41)) pour la paire HOI principale.
+        Cette fonction est utilisée pour le post-traitement des détections HOI.
+        
+        Args:
+            hoi_logits: [N_paires, 3] logits HOI
+            paire_boxes: [N_paires, 8] boxes des paires (hx1, hy1, hx2, hy2, ox1, oy1, ox2, oy2)
+            detections: liste de détections de Mask R-CNN
+            
+        Returns:
+            Tensor de la classe de la paire principale (2 pour vélo, 41 pour skate)
+        """
+        if hoi_logits is None or paire_boxes is None:
+            return torch.empty((0,), device=hoi_logits.device, dtype=torch.long)
+        
+        # Trouver l'indice de la paire avec le score HOI le plus élevé
+        main_idx = hoi_logits[:, :2].max(dim=1).values.argmax()
+        
+        # Récupérer les boxes de la paire principale
+        main_pair_box = paire_boxes[main_idx]
+
+        # Trouver la box de l'objet dans les détections
+        bike_boxes = detections['boxes'][detections['labels'] == 2]
+        skate_boxes = detections['boxes'][detections['labels'] == 41]
+        if bike_boxes.numel() == 0 or skate_boxes.numel() == 0:
+            return torch.empty((0,), device=hoi_logits.device, dtype=torch.long)
+        
+        # Calculer l'IoU entre la box de l'objet de la paire et les boxes des objets détectés
+        bike_iou = box_iou(bike_boxes, main_pair_box[4:8].unsqueeze(0)).squeeze(1)
+        skate_iou = box_iou(skate_boxes, main_pair_box[4:8].unsqueeze(0)).squeeze(1)
+        # Trouver la classe de l'objet avec le score IoU le plus élevé
+        if bike_iou.max() > skate_iou.max():
+            return torch.tensor(2, device=hoi_logits.device)
+        else:
+            return torch.tensor(41, device=hoi_logits.device)

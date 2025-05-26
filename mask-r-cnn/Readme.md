@@ -85,7 +85,8 @@ On prend les features en [N_humain,256,7,7], [N_objet, 256,7,7], [N_humain,4], [
 
 ## Sortie souhaité 
 
-Il faut une classification pour chaque pair détecté entre humain et objets chaque paire aura un logit sur (using, passif, non concerné)
+Il faut une classification pour chaque pair détecté entre humain et objets chaque paire aura un logit sur (using, passif, non concerné) ainsi que les paires de boxes correspondantes à chaque logit
+On map à {0 : not_concerned, 1 : Using, 2 : Passif}
 
 ## Inférence
 
@@ -93,6 +94,33 @@ Il faut une classification pour chaque pair détecté entre humain et objets cha
 - Génération des paires
 - calcul des métriques géométrique pour chaque paire de boxe avec 14 features pour au final avoir pour chaque paire une tenseur [32+32+14] soit au total un tenseur [N_paires, 78]
 - Passage des paires embeded dans un classifieur pour avoir en sortie [N_paires, 3]
+
+# Entrainement 
+
+## Fonction de perte et optimizer
+
+On a un problème multiclasse à n_classes = 3, on va donc utiliser la fonction de perte  : CrossEntropyLoss adapté à un problème de perte multiclasse. 
+Elle prend en argument, les logit de l'output [N_paires, 3], et une liste des indices correspondant à la bonne classe donc [N_paire, 1] avec le maping : {0 : not_concerned, 1 : Using, 2 : Passif}
+
+On choisi l'optimiser ADAM (généralement bon, on pourrait faire des recherche plus poussées pour en trouver un plus adapté)
+## Calcul des target
+
+Notre jeu de donnée correspond à une paire de boxe Humain/Objet avec un label Using passif 
+
+Or la sortie de la tête HOI correspond plutôt à un tenseur [N_paires, 3] et les boxes associer, on doit créer la target avec la bonne paires à 1 ou 2, et les autres à 0. 
+
+Il faut donc retrouver la paire de l'output qui corresponde à notre annotation. Pour cela on va prendre toute les boxes de l'output et comparer le taux de recouvrement de l'aire avec notre boxe target. Ensuite met la veuleur à l'indice correspondant à A ou 2 selon l'annotation, puis les autres à 0 
+
+## Boucle d'entrainement
+
+Tout d'abord il faut mettre "maskrcnn" en mode eval car on ne cherche pas à l'entrainer et que l'on a de toute facon pas de target approprié. Il faut par contre passer notre tête HOI en train.
+
+Dans la boucle on va d'abord procéder au *forward pass* pour obtenir l'output de notre model. Ensuite on va calculer la perte entre les résultats obtenus et les targets calculées à partir des annotations, et ce, pour chaque images. On obtient donc la *loss_hoi*
+
+On calcul ensuite les gradients avec la back propagation
+
+On actualise ensuite les poids de notre modèle dans la directions des gradients calculés, d'un montant du learning rate
+
 # Brouillons
 
 ## Basique
