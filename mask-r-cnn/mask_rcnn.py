@@ -201,7 +201,7 @@ class MaskRCNNWithHOI(nn.Module):
         roi_boxes = torch.tensor(roi_boxes, device=boxes.device) 
         
         # Appliquer RoIAlign
-        print(roi_boxes)
+        # print(roi_boxes)
         roi_features = self.roi_align(features, [roi_boxes], image_sizes)
         
         return roi_features
