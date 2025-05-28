@@ -15,8 +15,18 @@ dataloader, dataset = dl.create_hoi_dataloader(
     shuffle=True
 )
 
+# Vérifier si CUDA est disponible
+if torch.cuda.is_available():
+    device = torch.device("cuda")
+    print(f"CUDA est disponible. Utilisation du GPU : {torch.cuda.get_device_name(0)}")
+    # Peut être utile pour optimiser si la taille des entrées ne varie pas beaucoup
+    # torch.backends.cudnn.benchmark = True
+else:
+    device = torch.device("cpu")
+    print("CUDA n'est pas disponible. Utilisation du CPU.")
+
 model = mk.MaskRCNNWithHOI()
-device = "cpu"
+model.to(device)
 
 model.maskrcnn.eval()
 model.hoi_head.train()

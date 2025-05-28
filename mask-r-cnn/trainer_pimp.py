@@ -356,7 +356,7 @@ class HOITrainer:
             self.update_csv(epoch, train_loss, val_loss, epoch_time, checkpoint_path)
             
             # Tracer les courbes tous les 3 epochs
-            if (epoch + 1) % 3 == 0:
+            if (epoch + 1) % 100 == 0:
                 self.plot_losses()
         
         # Sauvegarde finale
@@ -383,14 +383,14 @@ def main():
         'json_file': "data/dataset.json",
         'root_dir': "data",
         'batch_size': 4,
-        'learning_rate': 1e-3,
-        'num_epochs': 50,
+        'learning_rate': 5e-4,
+        'num_epochs': 100,
         'train_split': 0.7,
         'save_interval': 1,
         'device': 'cuda' if torch.cuda.is_available() else 'cpu',
         'checkpoint_dir': 'checkpoints',
         'results_dir': 'results',
-        # 'resume_from': 'checkpoints/checkpoint_epoch_020.pth',  # Pour reprendre l'entraînement
+        'resume_from': 'checkpoints/checkpoint_epoch_bis_011.pth',  # Pour reprendre l'entraînement
     }
     
     # Sauvegarder la config

@@ -2,11 +2,12 @@
   "json_file": "data/dataset.json",
   "root_dir": "data",
   "batch_size": 4,
-  "learning_rate": 0.001,
-  "num_epochs": 50,
+  "learning_rate": 0.0005,
+  "num_epochs": 100,
   "train_split": 0.7,
   "save_interval": 1,
-  "device": "cpu",
+  "device": "cuda",
   "checkpoint_dir": "checkpoints",
-  "results_dir": "results"
+  "results_dir": "results",
+  "resume_from": "checkpoints/checkpoint_epoch_bis_011.pth"
 }

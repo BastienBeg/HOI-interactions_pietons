@@ -196,8 +196,9 @@ def create_target(output, target):
     Returns:
         hoi_labels: liste des labels HOI pour chaque paire (human, object)
     """
+    device = output["hoi_logits"].device 
     nb_paires = output["hoi_logits"].shape[0]
-    hoi_labels = torch.zeros(nb_paires, dtype=torch.int64)
+    hoi_labels = torch.zeros(nb_paires, dtype=torch.int64, device=device)
     paire_boxes = output["pair_boxes"]  # [N_paires, 8]
     gt_h_boxe = target["boxes"][0] # [N_humains, 4]
     gt_o_boxe = target["boxes"][1] # [N_objets, 4]
