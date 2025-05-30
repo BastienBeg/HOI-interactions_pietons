@@ -53,7 +53,9 @@ class HOITrainer:
         # Modèle et optimiseur
         self.model = None
         self.optimizer = None
-        self.criterion = CrossEntropyLoss()
+        # On pondère la loss pour les classes déséquilibrées (not_concerned est bcp plus fréquente et using est envion 4* plus que passif)
+        weights = torch.tensor([0.1, 0.5, 2.0], dtype=torch.float32).to(self.config['device'])
+        self.criterion = CrossEntropyLoss(weight=weights)
         self.start_epoch = 0
         
     def init_csv(self):

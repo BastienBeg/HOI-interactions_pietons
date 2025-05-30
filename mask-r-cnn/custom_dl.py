@@ -202,7 +202,7 @@ def create_target(output, target):
     paire_boxes = output["pair_boxes"]  # [N_paires, 8]
     gt_h_boxe = target["boxes"][0] # [N_humains, 4]
     gt_o_boxe = target["boxes"][1] # [N_objets, 4]
-    gt_label = target["labels"][0] # si gt_label = 1 alors using, si 2 alors using
+    gt_label = target["hoi_label"] # si gt_label = 1 alors using, si 2 alors passif
     pair_idx = find_matching_pair(paire_boxes, gt_h_boxe, gt_o_boxe)
     if pair_idx != -1:
         hoi_labels[pair_idx] = gt_label  # On met le label de la paire correspondante
