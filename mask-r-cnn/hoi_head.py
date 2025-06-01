@@ -3,7 +3,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 class HOIHead(nn.Module):
-    def __init__(self, geom_dim=14, hidden_dim=64, out_classes=3):
+    def __init__(self, geom_dim=14, hidden_dim=128, out_classes=3):
         super().__init__()
 
         # Réduction CNN pour les features humains
@@ -12,7 +12,9 @@ class HOIHead(nn.Module):
             nn.ReLU(),
             nn.Conv2d(128, 32, kernel_size=3, padding=1),
             nn.ReLU(),
-            nn.AdaptiveAvgPool2d((1, 1))  # [32, 1, 1]
+            nn.Conv2d(32, 8, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.Flatten() # [8 * 49 = 392]
         )
 
         # Réduction CNN pour les features objets
@@ -21,12 +23,14 @@ class HOIHead(nn.Module):
             nn.ReLU(),
             nn.Conv2d(128, 32, kernel_size=3, padding=1),
             nn.ReLU(),
-            nn.AdaptiveAvgPool2d((1, 1))  # [32, 1, 1]
+            nn.Conv2d(32, 8, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.Flatten() # [8 * 49 = 392]
         )
 
         # Classifieur
         self.classifier = nn.Sequential(
-            nn.Linear(32 + 32 + geom_dim, hidden_dim),
+            nn.Linear(392 + 392 + geom_dim, hidden_dim),
             nn.ReLU(),
             nn.Linear(hidden_dim, out_classes)
         )
@@ -96,8 +100,8 @@ class HOIHead(nn.Module):
         # Produit cartésien des embeddings : N_paires = N_h * N_o
         h_emb_exp = h_emb.unsqueeze(1).expand(-1, N_o, -1)  # [N_h, N_o, 32]
         o_emb_exp = o_emb.unsqueeze(0).expand(N_h, -1, -1)  # [N_h, N_o, 32]
-        h_emb_flat = h_emb_exp.reshape(-1, 32)
-        o_emb_flat = o_emb_exp.reshape(-1, 32)
+        h_emb_flat = h_emb_exp.reshape(-1, 392)
+        o_emb_flat = o_emb_exp.reshape(-1, 392)
 
         # Même produit cartésien pour les boxes
         h_boxes_exp = h_boxes.unsqueeze(1).expand(-1, N_o, -1)

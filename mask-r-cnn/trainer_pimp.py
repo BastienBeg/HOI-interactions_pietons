@@ -1,4 +1,5 @@
 import torch
+import ignite.metrics.confusion_matrix
 import torch.nn as nn
 from torch.nn import CrossEntropyLoss
 from torch.utils.data import DataLoader, random_split
@@ -44,6 +45,7 @@ class HOITrainer:
         # Initialiser les listes pour les métriques
         self.train_losses = []
         self.val_losses = []
+        self.accuracies = []
         self.epoch_times = []
         
         # Fichier CSV pour sauvegarder les performances
@@ -62,7 +64,7 @@ class HOITrainer:
         """Initialise le fichier CSV pour les métriques"""
         if not os.path.exists(self.csv_file):
             df = pd.DataFrame(columns=[
-                'epoch', 'train_loss', 'val_loss', 'epoch_time', 
+                'epoch', 'accuracy', 'train_loss', 'val_loss', 'epoch_time', 
                 'checkpoint_path', 'timestamp'
             ])
             df.to_csv(self.csv_file, index=False)
@@ -126,8 +128,8 @@ class HOITrainer:
         # Reprendre l'entraînement si spécifié
         if self.config['resume_from']:
             self.load_checkpoint(self.config['resume_from'])
-    
-    def save_checkpoint(self, epoch, train_loss, val_loss):
+
+    def save_checkpoint(self, epoch, accuracy, train_loss, val_loss):
         """Sauvegarde un checkpoint"""
         checkpoint_name = f"checkpoint_epoch_{epoch:03d}.pth"
         checkpoint_path = os.path.join(self.config['checkpoint_dir'], checkpoint_name)
@@ -136,6 +138,7 @@ class HOITrainer:
             'epoch': epoch,
             'model_state_dict': self.model.state_dict(),
             'optimizer_state_dict': self.optimizer.state_dict(),
+            'accuracy': accuracy,
             'train_loss': train_loss,
             'val_loss': val_loss,
             'config': self.config,
@@ -161,6 +164,8 @@ class HOITrainer:
             self.train_losses = checkpoint['train_losses']
         if 'val_losses' in checkpoint:
             self.val_losses = checkpoint['val_losses']
+        if 'accuracies' in checkpoint:
+            self.accuracies = checkpoint['accuracies']
         
         print(f"✅ Checkpoint chargé. Reprise à l'epoch {self.start_epoch}")
     
@@ -179,7 +184,6 @@ class HOITrainer:
             
             # Forward pass
             outputs = self.model(images)
-            
             # Collecter les logits et labels HOI
             hoi_logits_all = []
             hoi_labels_all = []
@@ -196,6 +200,8 @@ class HOITrainer:
             if len(hoi_logits_all) == 0:
                 continue  # Pas de paires détectées
             
+            
+
             # Calcul de la loss
             logits = torch.cat(hoi_logits_all, dim=0)
             labels = torch.cat(hoi_labels_all, dim=0)
@@ -219,6 +225,8 @@ class HOITrainer:
         self.model.eval()
         total_loss = 0.0
         num_batches = 0
+
+        accuracy = []
         
         with torch.no_grad():
             pbar = tqdm(self.val_loader, desc="🔍 Validation", leave=False)
@@ -247,18 +255,27 @@ class HOITrainer:
                 logits = torch.cat(hoi_logits_all, dim=0)
                 labels = torch.cat(hoi_labels_all, dim=0)
                 loss = self.criterion(logits, labels)
+
+                main_pair_index = labels != 0
+                hoi_labels = labels[main_pair_index]
+                hoi_logits = logits[main_pair_index]
+                accuracy.append((hoi_logits.argmax(dim=1) == hoi_labels).float().mean().item())
                 
                 total_loss += loss.item()
                 num_batches += 1
                 
                 pbar.set_postfix({'Val Loss': f'{loss.item():.4f}'})
         
-        return total_loss / max(num_batches, 1)
+        return total_loss / max(num_batches, 1), sum(accuracy) / num_batches
     
-    def update_csv(self, epoch, train_loss, val_loss, epoch_time, checkpoint_path):
+    def get_current_accuracy(self):
+        return self.validate_epoch()[1]
+
+    def update_csv(self, epoch, accuracy, train_loss, val_loss, epoch_time, checkpoint_path):
         """Met à jour le fichier CSV avec les métriques"""
         new_row = {
             'epoch': epoch,
+            'accuracy': accuracy,
             'train_loss': train_loss,
             'val_loss': val_loss,
             'epoch_time': epoch_time,
@@ -270,6 +287,10 @@ class HOITrainer:
         df = pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)
         df.to_csv(self.csv_file, index=False)
     
+    def plot_accuracy(self, save_path=None):
+        """Trace et sauvegarde la courbe de la précision"""
+
+
     def plot_losses(self, save_path=None):
         """Trace et sauvegarde les courbes de loss"""
         if not self.train_losses or not self.val_losses:
@@ -332,7 +353,7 @@ class HOITrainer:
             train_loss = self.train_epoch()
             
             # Validation
-            val_loss = self.validate_epoch()
+            val_loss, accuracy = self.validate_epoch()
             
             # Calcul du temps
             epoch_time = (datetime.now() - epoch_start_time).total_seconds()
@@ -340,6 +361,7 @@ class HOITrainer:
             # Mise à jour des listes
             self.train_losses.append(train_loss)
             self.val_losses.append(val_loss)
+            self.accuracies.append(accuracy)
             self.epoch_times.append(epoch_time)
             
             # Mise à jour de la barre de progression
@@ -352,10 +374,10 @@ class HOITrainer:
             # Sauvegarde périodique
             checkpoint_path = ""
             if (epoch + 1) % self.config['save_interval'] == 0:
-                checkpoint_path = self.save_checkpoint(epoch, train_loss, val_loss)
+                checkpoint_path = self.save_checkpoint(epoch, accuracy, train_loss, val_loss)
             
             # Mise à jour du CSV
-            self.update_csv(epoch, train_loss, val_loss, epoch_time, checkpoint_path)
+            self.update_csv(epoch, accuracy, train_loss, val_loss, epoch_time, checkpoint_path)
             
             # Tracer les courbes tous les 3 epochs
             if (epoch + 1) % 100 == 0:
@@ -363,7 +385,8 @@ class HOITrainer:
         
         # Sauvegarde finale
         final_checkpoint = self.save_checkpoint(
-            self.config['num_epochs'] - 1, 
+            self.config['num_epochs'] - 1,
+            self.accuracies[-1], 
             self.train_losses[-1], 
             self.val_losses[-1]
         )
@@ -386,13 +409,13 @@ def main():
         'root_dir': "data",
         'batch_size': 4,
         'learning_rate': 5e-4,
-        'num_epochs': 100,
+        'num_epochs': 400,
         'train_split': 0.7,
-        'save_interval': 1,
+        'save_interval': 5,
         'device': 'cuda' if torch.cuda.is_available() else 'cpu',
         'checkpoint_dir': 'checkpoints',
         'results_dir': 'results',
-        'resume_from': 'checkpoints/checkpoint_epoch_bis_011.pth',  # Pour reprendre l'entraînement
+        'resume_from': 'checkpoints/checkpoint_epoch_078.pth',  # Pour reprendre l'entraînement
     }
     
     # Sauvegarder la config
