@@ -256,17 +256,23 @@ class MaskRCNNWithHOI(nn.Module):
             # Créer les paires pour la tête HOI
             hoi_logits, hoi_pair_boxes = self.hoi_head(h_feats, o_feats, h_boxes, o_boxes)
 
+            # On remplace les logits HOI par les propss HOI
+            # applique softmax sur les logits de dim [n,3]
+            hoi_probs = torch.nn.functional.softmax(hoi_logits, dim=1)
+            # on arrondie les probabilités à 2 décimales
+            hoi_probs = torch.round(hoi_probs * 1000) / 1000
             # Ajouter la classe de l'objet principal (bicycle ou skateboard)
-            main_object_class = self._get_main_object_class(hoi_logits, hoi_pair_boxes, detection)
+            main_object_class = self._get_main_object_class(hoi_probs, hoi_pair_boxes, detection)
 
             detection['object_class'] = main_object_class
             detection['hoi_logits'] = hoi_logits
+            detection['hoi_probs'] = hoi_probs
             detection['pair_boxes'] = hoi_pair_boxes
         
         return detections
 
     # retrouver la classe de la paire HOI principale
-    def _get_main_object_class(self, hoi_logits: torch.Tensor, paire_boxes, detections) -> torch.Tensor:
+    def _get_main_object_class(self, hoi_probs: torch.Tensor, paire_boxes, detections) -> torch.Tensor:
         """
         Retrouve la classe de l'objet (vélo (2) ou skate(41)) pour la paire HOI principale.
         Cette fonction est utilisée pour le post-traitement des détections HOI.
@@ -279,11 +285,12 @@ class MaskRCNNWithHOI(nn.Module):
         Returns:
             Tensor de la classe de la paire principale (2 pour vélo, 41 pour skate)
         """
-        if hoi_logits is None or paire_boxes is None:
-            return torch.empty((0,), device=hoi_logits.device, dtype=torch.long)
+        if hoi_probs is None or paire_boxes is None:
+            return torch.empty((0,), device=hoi_probs.device, dtype=torch.long)
         
+
         # Trouver l'indice de la paire avec le score HOI le plus élevé
-        main_idx = hoi_logits[:, :2].max(dim=1).values.argmax()
+        main_idx = hoi_probs[:, :2].max(dim=1).values.argmax()
         
         # Récupérer les boxes de la paire principale
         main_pair_box = paire_boxes[main_idx]
@@ -291,14 +298,18 @@ class MaskRCNNWithHOI(nn.Module):
         # Trouver la box de l'objet dans les détections
         bike_boxes = detections['boxes'][detections['labels'] == 2]
         skate_boxes = detections['boxes'][detections['labels'] == 41]
-        if bike_boxes.numel() == 0 or skate_boxes.numel() == 0:
-            return torch.empty((0,), device=hoi_logits.device, dtype=torch.long)
+        if bike_boxes.numel() == 0 and skate_boxes.numel() == 0:
+            return torch.empty((0,), device=hoi_probs.device)
         
         # Calculer l'IoU entre la box de l'objet de la paire et les boxes des objets détectés
         bike_iou = box_iou(bike_boxes, main_pair_box[4:8].unsqueeze(0)).squeeze(1)
         skate_iou = box_iou(skate_boxes, main_pair_box[4:8].unsqueeze(0)).squeeze(1)
         # Trouver la classe de l'objet avec le score IoU le plus élevé
-        if bike_iou.max() > skate_iou.max():
-            return torch.tensor(2, device=hoi_logits.device)
+        if bike_iou.numel() == 0:
+            return torch.tensor(41, device=hoi_probs.device)
+        elif skate_iou.numel() == 0:
+            return torch.tensor(2, device=hoi_probs.device)
+        elif bike_iou.max() > skate_iou.max():
+            return torch.tensor(2, device=hoi_probs.device)
         else:
-            return torch.tensor(41, device=hoi_logits.device)
+            return torch.tensor(41, device=hoi_probs.device)

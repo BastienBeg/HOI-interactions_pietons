@@ -1,5 +1,4 @@
 import torch
-import ignite.metrics.confusion_matrix
 import torch.nn as nn
 from torch.nn import CrossEntropyLoss
 from torch.utils.data import DataLoader, random_split

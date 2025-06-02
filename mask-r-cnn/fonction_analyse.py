@@ -2,7 +2,7 @@ import mask_rcnn as mk
 import torch 
 import torchvision.transforms as T
 from PIL import Image
-from custom_dl import create_hoi_dataloader
+from custom_dl import create_hoi_dataloader, create_target
 from matplotlib import pyplot as plt
 from tqdm import tqdm
 from torch.utils.data import DataLoader, random_split
@@ -12,7 +12,8 @@ from torchvision.ops import box_iou
 import seaborn as sns
 from sklearn.metrics import ConfusionMatrixDisplay
 # Import bastien
-
+import pandas as pd
+from tqdm import tqdm
 
 # Import Oscar
 
@@ -152,22 +153,148 @@ def get_matrix_confusion(dataloader, model, device):
 
 # - Affichage des curves à partir du csv de résultats
 #---corp de la fonction-----
+def plot_loss_curves_from_csv(csv_path):
+    """
+    affiche les courbes de loss (train et val)
+    """
+    df = pd.read_csv(csv_path)
+    epochs = df['epoch']
+    
+    plt.figure(figsize=(6, 6))
+    
+    # Courbe de loss d'entraînement
+    plt.plot(epochs, df['train_loss'], label='Train Loss', color='blue')
+    plt.plot(epochs, df['val_loss'], label='Validation Loss', color='orange')
+    plt.title('Loss Curves')
+    plt.xlabel('Epochs')
+    plt.ylabel('Loss')
+    plt.legend()
+    
+    plt.tight_layout()
+    plt.show()
 
 #---------------------------
 
 # - Affichage des images avec des erreurs
 #---corp de la fonction-----
+def display_images_with_errors(dataloader, model, nb_error, device):
+        
+    pbar = tqdm(dataloader, desc="🔍 Validation", leave=False)
+    n_images = 0
+    n_succes = 0
+    n_error = 0
+    errors_images = []
+    errors_labels = []
+    errors_pred = []
+    for images, targets in pbar:
+        images = [img.to(device) for img in images]
+        targets = [{k: v.to(device) for k, v in t.items()} for t in targets]
+
+        outputs = model(images)
+
+        for i in range(len(images)):
+            if outputs[i]["hoi_logits"] is not None:
+                hoi_logit = outputs[i]["hoi_logits"]
+                if hoi_logit.numel() > 0:
+                    hoi_probs = outputs[i]['hoi_probs']
+                    main_idx = hoi_probs[:, 1:].max(dim=1).values.argmax()
+                    
+                    # on verifie que la boxe correspond à celle du label
+                    most_likely_boxe = find_matching_pair(outputs[i]['pair_boxes'], targets[i]['boxes'][0], targets[i]['boxes'][1])
+                    # print(f"Même indice: {(main_idx == most_likely_boxe)}")
+                    # print(f"max probs: {torch.argmax(hoi_probs[main_idx]).item()}")
+                    # print(f"Label: {targets[i]['hoi_label'].item()}")
+                    # print(f" condition 2 {torch.argmax(hoi_probs[main_idx]).item() == targets[i]["hoi_label"].item()}")
+                    if (main_idx == most_likely_boxe) and torch.argmax(hoi_probs[main_idx]).item() == targets[i]["hoi_label"].item():  #On vérifie que l'image est bien prédite
+                        n_succes += 1
+                    else:
+                        n_error += 1
+                        errors_images.append(images[i])
+                        if main_idx == most_likely_boxe:
+                            errors_labels.append(targets[i]["hoi_label"].item())
+                        else:
+                            errors_labels.append(0)
+                        errors_pred.append(np.argmax(hoi_probs[main_idx].cpu().detach().numpy()))
+                    n_images += 1
+            if n_error >= nb_error:
+                break
+        if n_error >= nb_error:
+            break
+    return errors_images, errors_labels, errors_pred, n_succes, n_images
+
+def display_errors(dataloader, model, nb_error=10, device=None):
+    """
+    Affiche les images avec des erreurs de prédiction
+    """
+    if device is None:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    
+    errors_images, errors_labels, error_pred, n_succes, n_images = display_images_with_errors(dataloader, model, nb_error, device)
+
+    print(f"Nombre d'images traitées: {n_images}")
+    print(f"Nombre de succès: {n_succes}")
+    print(f"Nombre d'erreurs: {len(errors_images)}")
+
+    # Affichage des images avec erreurs
+    fig, axes = plt.subplots(1, len(errors_images), figsize=(15, 5))
+    for ax, img, label, logit in zip(axes, errors_images, errors_labels, error_pred):
+        img = img.cpu().permute(1, 2, 0).numpy()  # Convertir en numpy pour l'affichage
+        ax.imshow(img)
+        ax.set_title(f"Label: {label}, Logit: {logit}")
+        ax.axis('off')
+    plt.tight_layout()
+    plt.show()
+
+
 
 #---------------------------
 
 # - faire une inférence sur une image (avec une belle présentation des résultats)
 #---corp de la fonction-----
-def inference_image(image, model, device):
+def inference_image(image_path, model, device):
     """
-    Effectue une inférence sur une image donnée et affiche les résultats
+    Effectue une inférence sur une image donnée et affiche l'image avec les boxes des deux bjets concernés
+    ainsi que le label de l'intéraction.
+    Args:
+        image (le chemin): L'image sur laquelle effectuer l'inférence.
+        model (torch.nn.Module): Le modèle Mask R-CNN pré-entraîné.
+        device (torch.device): Le device sur lequel effectuer l'inférence (CPU ou GPU).
     """
-    output = model([image.to(device)])
-    output = output[0]  # On prend le premier élément du batch
+    # Charger l'image
+    image = Image.open(image_path).convert("RGB")
+    transform = T.Compose([
+        T.ToTensor()])
+    image = transform(image)  # Ajouter une dimension batch
+    image = image.to(device)
+    outputs = model([image])
+    output = outputs[0]  # On prend le premier élément du batch
+    # Afficher l'image
+    plt.figure(figsize=(10, 10))
+    plt.imshow(image.permute(1, 2, 0).cpu().numpy())  # Convertir en numpy pour l'affichage
+    ax = plt.gca()
+    # Trouver les boites et le label de l'intéraction
+    hoi_probs = output['hoi_probs']
+    main_idx = hoi_probs[:, 1:].max(dim=1).values.argmax()
+    pair_boxes = output['pair_boxes'][main_idx]
+    h_box = pair_boxes[:4]  # [x1, y1, x2, y2] pour le humain
+    o_box = pair_boxes[4:]  # [x1, y1, x2, y2] pour l'objet
+    # resizer les boites pour les dénormaliser
+    h_box = h_box.cpu().detach().numpy()
+    o_box = o_box.cpu().detach().numpy()
+    h_box = [h_box[0] * image.shape[2], h_box[1] * image.shape[1], h_box[2] * image.shape[2], h_box[3] * image.shape[1]]
+    o_box = [o_box[0] * image.shape[2], o_box[1] * image.shape[1], o_box[2] * image.shape[2], o_box[3] * image.shape[1]]
+    label = torch.argmax(hoi_probs[main_idx]).item()
+    # Afficher les boîtes
+    ax.add_patch(plt.Rectangle((h_box[0], h_box[1]), h_box[2] - h_box[0], h_box[3] - h_box[1], fill=False, edgecolor='blue', linewidth=2, label='Humain'))
+    ax.add_patch(plt.Rectangle((o_box[0], o_box[1]), o_box[2] - o_box[0], o_box[3] - o_box[1], fill=False, edgecolor='red', linewidth=2, label='Objet'))
+    # Afficher le label de l'intéraction
+    interaction_labels = {0: "Not concerned", 1: "Using", 2: "Passive"}
+    interaction_label = interaction_labels.get(label, "Unknown")
+    plt.title(f"Interaction: {interaction_label}")
+    plt.axis('off')
+    plt.legend()
+    plt.show()
+
 
 #---------------------------
 
@@ -188,10 +315,16 @@ if __name__ == "__main__":
     model.eval()
 
     # Obtenir les dataloaders filtrés
-    bike_loader, skate_loader = get_dataloader_filtered(val_loader)
+    # bike_loader, skate_loader = get_dataloader_filtered(val_loader)
 
     # Calculer la matrice de confusion pour le vélo
     # bike_cm = get_matrix_confusion(bike_loader, model, device)
     
     # Calculer la matrice de confusion pour le skate
-    skate_cm = get_matrix_confusion(skate_loader, model, device)
+    # skate_cm = get_matrix_confusion(skate_loader, model, device)
+
+    # Afficher les courbes de loss
+    # plot_loss_curves_from_csv("../results/training_metrics.csv")
+
+    # Afficher une image
+    inference_image("../data/raw_images/000000006489.jpg", model, device)
