@@ -151,6 +151,59 @@ def get_matrix_confusion(dataloader, model, device):
     
     return cm
 
+
+# Matrices de confusion sur les bonnes paires
+def get_matrix_confusion_on_right_pair(dataloader, model, device):
+    """
+    Calcule la matrice de confusion pour un dataloader donné
+    Renvoie la matrice de confusion
+    """
+
+
+    all_labels = []
+    all_preds = []
+
+    model.eval()
+    with torch.no_grad():
+        i = 0
+        for images, targets in tqdm(dataloader):
+            images = [img.to(device) for img in images]
+            outputs = model(images)
+
+            for target, output in zip(targets, outputs):
+                # -- Ajout de la prédiction uniquement si c'est la bonne paire
+                if 'hoi_probs' not in output or 'pair_boxes' not in output:
+                    continue
+                hoi_probs = output['hoi_probs']
+                
+                # on prend la paire qui correspond à la paire de la ground truth
+                main_pair = find_matching_pair(output['pair_boxes'], target['boxes'][0], target['boxes'][1])
+                prob_mais_pair = hoi_probs[main_pair]
+                
+                all_preds.append(torch.argmax(prob_mais_pair).item()) # si la bonne paire est prédite on ajoute la prédiction
+                
+                # -- Ajout du label
+                all_labels.append(target["hoi_label"].item())
+            # i += 1
+            # if i > 100:
+            #     break
+
+
+    # Calcul de la matrice de confusion
+    cm = confusion_matrix(all_labels, all_preds)
+    # affichage de la matrice de confusion
+    plt.figure(figsize=(10, 7))
+    sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=['Not concerned', 'Using', 'Passive'], yticklabels=['Not concerned', 'Using', 'Passive'])
+    plt.xlabel('Predicted')
+    plt.ylabel('True')
+    plt.title('Confusion Matrix')
+    # sauvegarde du graphique
+    plt.savefig("confusion_matrix.png")
+    plt.show()
+    
+    return cm
+
+
 # - Affichage des curves à partir du csv de résultats
 #---corp de la fonction-----
 def plot_loss_curves_from_csv(csv_path):
@@ -177,7 +230,13 @@ def plot_loss_curves_from_csv(csv_path):
 
 # - Affichage des images avec des erreurs
 #---corp de la fonction-----
-def display_images_with_errors(dataloader, model, nb_error, device):
+def get_images_with_errors(dataloader, model, nb_error, device):
+
+    # Shuffle du dataloader
+    if device is None:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    dataloader = DataLoader(dataloader.dataset, batch_size=dataloader.batch_size, shuffle=True, collate_fn=dataloader.collate_fn)
         
     pbar = tqdm(dataloader, desc="🔍 Validation", leave=False)
     n_images = 0
@@ -186,6 +245,7 @@ def display_images_with_errors(dataloader, model, nb_error, device):
     errors_images = []
     errors_labels = []
     errors_pred = []
+    outputs_err = []
     for images, targets in pbar:
         images = [img.to(device) for img in images]
         targets = [{k: v.to(device) for k, v in t.items()} for t in targets]
@@ -201,15 +261,12 @@ def display_images_with_errors(dataloader, model, nb_error, device):
                     
                     # on verifie que la boxe correspond à celle du label
                     most_likely_boxe = find_matching_pair(outputs[i]['pair_boxes'], targets[i]['boxes'][0], targets[i]['boxes'][1])
-                    # print(f"Même indice: {(main_idx == most_likely_boxe)}")
-                    # print(f"max probs: {torch.argmax(hoi_probs[main_idx]).item()}")
-                    # print(f"Label: {targets[i]['hoi_label'].item()}")
-                    # print(f" condition 2 {torch.argmax(hoi_probs[main_idx]).item() == targets[i]["hoi_label"].item()}")
                     if (main_idx == most_likely_boxe) and torch.argmax(hoi_probs[main_idx]).item() == targets[i]["hoi_label"].item():  #On vérifie que l'image est bien prédite
                         n_succes += 1
                     else:
                         n_error += 1
                         errors_images.append(images[i])
+                        outputs_err.append(outputs[i])
                         if main_idx == most_likely_boxe:
                             errors_labels.append(targets[i]["hoi_label"].item())
                         else:
@@ -220,7 +277,7 @@ def display_images_with_errors(dataloader, model, nb_error, device):
                 break
         if n_error >= nb_error:
             break
-    return errors_images, errors_labels, errors_pred, n_succes, n_images
+    return errors_images, errors_labels, errors_pred, n_succes, n_images, outputs_err
 
 def display_errors(dataloader, model, nb_error=10, device=None):
     """
@@ -229,7 +286,7 @@ def display_errors(dataloader, model, nb_error=10, device=None):
     if device is None:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     
-    errors_images, errors_labels, error_pred, n_succes, n_images = display_images_with_errors(dataloader, model, nb_error, device)
+    errors_images, errors_labels, error_pred, n_succes, n_images, outputs = get_images_with_errors(dataloader, model, nb_error, device)
 
     print(f"Nombre d'images traitées: {n_images}")
     print(f"Nombre de succès: {n_succes}")
@@ -244,7 +301,7 @@ def display_errors(dataloader, model, nb_error=10, device=None):
         ax.axis('off')
     plt.tight_layout()
     plt.show()
-
+    return outputs
 
 
 #---------------------------
@@ -290,7 +347,8 @@ def inference_image(image_path, model, device):
     # Afficher le label de l'intéraction
     interaction_labels = {0: "Not concerned", 1: "Using", 2: "Passive"}
     interaction_label = interaction_labels.get(label, "Unknown")
-    plt.title(f"Interaction: {interaction_label}")
+    type_objet = "vélo" if output["object_class"].item() == 2 else "skateboard" 
+    plt.title(f"Interaction: {interaction_label} avec {type_objet}")
     plt.axis('off')
     plt.legend()
     plt.show()
@@ -315,7 +373,11 @@ if __name__ == "__main__":
     model.eval()
 
     # Obtenir les dataloaders filtrés
-    # bike_loader, skate_loader = get_dataloader_filtered(val_loader)
+    bike_loader, skate_loader = get_dataloader_filtered(val_loader)
+
+    # Calculer la matrice de confusion sur le val loader
+    cm = get_matrix_confusion_on_right_pair(skate_loader, model, device)
+    print(cm)
 
     # Calculer la matrice de confusion pour le vélo
     # bike_cm = get_matrix_confusion(bike_loader, model, device)
@@ -327,4 +389,4 @@ if __name__ == "__main__":
     # plot_loss_curves_from_csv("../results/training_metrics.csv")
 
     # Afficher une image
-    inference_image("../data/raw_images/000000006489.jpg", model, device)
+    # inference_image("../data/raw_images/000000006489.jpg", model, device)
