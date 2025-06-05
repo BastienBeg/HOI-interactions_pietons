@@ -290,7 +290,7 @@ class MaskRCNNWithHOI(nn.Module):
         
 
         # Trouver l'indice de la paire avec le score HOI le plus élevé
-        main_idx = hoi_probs[:, :2].max(dim=1).values.argmax()
+        main_idx = hoi_probs[:, 1:].max(dim=1).values.argmax()
         
         # Récupérer les boxes de la paire principale
         main_pair_box = paire_boxes[main_idx]
@@ -311,5 +311,7 @@ class MaskRCNNWithHOI(nn.Module):
             return torch.tensor(2, device=hoi_probs.device)
         elif bike_iou.max() > skate_iou.max():
             return torch.tensor(2, device=hoi_probs.device)
+        elif bike_iou.max() <= skate_iou.max():
+            return torch.tensor(2, device=hoi_probs.device)
         else:
-            return torch.tensor(41, device=hoi_probs.device)
+            return torch.tensor(0, device=hoi_probs.device)

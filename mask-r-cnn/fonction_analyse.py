@@ -114,7 +114,8 @@ def get_matrix_confusion(dataloader, model, device):
                 # -- Ajout de la prédiction uniquement si c'est la bonne paire
                 if 'hoi_probs' not in output or 'pair_boxes' not in output:
                     continue
-                hoi_probs = output['hoi_probs']
+                # hoi_probs = output['hoi_probs']
+                hoi_probs = output['hoi_logits']
                 main_idx = hoi_probs[:, 1:].max(dim=1).values.argmax()
                 
                 # on verifie que la boxe correspond à celle du label
@@ -246,6 +247,7 @@ def get_images_with_errors(dataloader, model, nb_error, device):
     errors_labels = []
     errors_pred = []
     outputs_err = []
+    errors_id = []
     for images, targets in pbar:
         images = [img.to(device) for img in images]
         targets = [{k: v.to(device) for k, v in t.items()} for t in targets]
@@ -272,12 +274,14 @@ def get_images_with_errors(dataloader, model, nb_error, device):
                         else:
                             errors_labels.append(0)
                         errors_pred.append(np.argmax(hoi_probs[main_idx].cpu().detach().numpy()))
+                        errors_id.append(targets[i]["image_id"])
+                        
                     n_images += 1
             if n_error >= nb_error:
                 break
         if n_error >= nb_error:
             break
-    return errors_images, errors_labels, errors_pred, n_succes, n_images, outputs_err
+    return errors_images, errors_labels, errors_pred, n_succes, n_images, outputs_err, errors_id
 
 def display_errors(dataloader, model, nb_error=10, device=None):
     """
@@ -286,7 +290,7 @@ def display_errors(dataloader, model, nb_error=10, device=None):
     if device is None:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     
-    errors_images, errors_labels, error_pred, n_succes, n_images, outputs = get_images_with_errors(dataloader, model, nb_error, device)
+    errors_images, errors_labels, error_pred, n_succes, n_images, outputs, errors_id = get_images_with_errors(dataloader, model, nb_error, device)
 
     print(f"Nombre d'images traitées: {n_images}")
     print(f"Nombre de succès: {n_succes}")
@@ -301,7 +305,7 @@ def display_errors(dataloader, model, nb_error=10, device=None):
         ax.axis('off')
     plt.tight_layout()
     plt.show()
-    return outputs
+    return outputs, errors_id
 
 
 #---------------------------
@@ -356,6 +360,44 @@ def inference_image(image_path, model, device):
 
 #---------------------------
 
+# Calcul l'accuracy avec la méthode d'évaluaion stricte
+def compute_strict_accuracy(val_loader, model, device):
+    """
+    Permet de calculer la précision stricte d'un modèle selon un dataloader, renvoie l'accuracy
+    """
+    num_img = 0
+
+    accuracy = 0
+    
+    with torch.no_grad():
+        pbar = tqdm(val_loader, desc="🔍 Validation", leave=False)
+        
+        for images, targets in pbar:
+            images = [img.to(device) for img in images]
+            targets = [{k: v.to(device) for k, v in t.items()} for t in targets]
+            
+            outputs = model(images)
+            
+            
+            for i in range(len(images)):
+                if outputs[i]["hoi_logits"] is not None:
+                    hoi_logit = outputs[i]["hoi_logits"]
+                    hoi_labels = create_target(outputs[i], targets[i])
+                    main_idx = hoi_logit[:, 1:].max(dim=1).values.argmax()
+                    pred = torch.argmax(hoi_logit[main_idx])
+                    true_idx = torch.argmax(hoi_labels)
+                    label = hoi_labels[true_idx]
+                    if main_idx != true_idx or pred != label:
+                        accuracy += 0
+                    else:
+                        accuracy += 1
+                    num_img += 1
+
+            pbar.set_postfix({'Accuracy': f'{(accuracy/ num_img):.4f}'})
+    
+    return (accuracy) / num_img
+
+
 if __name__ == "__main__":
     # Exemple d'utilisation
     dataset_path = "../data/dataset.json"
@@ -372,13 +414,18 @@ if __name__ == "__main__":
     model.load_state_dict(model_file['model_state_dict'])
     model.eval()
 
+    acc = compute_strict_accuracy(val_loader, model, device)
+
     # Obtenir les dataloaders filtrés
     bike_loader, skate_loader = get_dataloader_filtered(val_loader)
 
     # Calculer la matrice de confusion sur le val loader
-    cm = get_matrix_confusion_on_right_pair(skate_loader, model, device)
-    print(cm)
+    # cm = get_matrix_confusion_on_right_pair(skate_loader, model, device)
+    # print(cm)
 
+    # Calculer la matrice de confusion pour le vélo
+    # cm = bike_cm = get_matrix_confusion(val_loader, model, device)
+    # print(cm)
     # Calculer la matrice de confusion pour le vélo
     # bike_cm = get_matrix_confusion(bike_loader, model, device)
     
