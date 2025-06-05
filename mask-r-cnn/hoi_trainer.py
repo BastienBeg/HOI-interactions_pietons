@@ -397,34 +397,3 @@ class HOITrainer:
         print(f"📁 Résultats sauvegardés dans: {self.config['results_dir']}")
         print(f"💾 Checkpoints dans: {self.config['checkpoint_dir']}")
         print(f"📊 Métriques dans: {self.csv_file}")
-
-
-def main():
-    """Fonction principale avec exemple d'utilisation"""
-    
-    # Configuration personnalisée (optionnel)
-    config = {
-        'json_file': "data/dataset.json",
-        'root_dir': "data",
-        'batch_size': 4,
-        'learning_rate': 5e-4,
-        'num_epochs': 400,
-        'train_split': 0.7,
-        'save_interval': 5,
-        'device': 'cuda' if torch.cuda.is_available() else 'cpu',
-        'checkpoint_dir': 'checkpoints',
-        'results_dir': 'results',
-        'resume_from': 'checkpoints/checkpoint_epoch_078.pth',  # Pour reprendre l'entraînement
-    }
-    
-    # Sauvegarder la config
-    with open('training_config.json', 'w') as f:
-        json.dump(config, f, indent=2)
-    
-    # Créer et lancer l'entraîneur
-    trainer = HOITrainer('training_config.json')
-    trainer.train()
-
-
-if __name__ == "__main__":
-    main()

@@ -1,13 +1,13 @@
 {
-  "json_file": "data/dataset.json",
-  "root_dir": "data",
+  "json_file": "../data/dataset.json",
+  "root_dir": "../data",
   "batch_size": 4,
   "learning_rate": 0.0005,
-  "num_epochs": 100,
+  "num_epochs": 54,
   "train_split": 0.7,
   "save_interval": 1,
   "device": "cuda",
-  "checkpoint_dir": "checkpoints",
+  "checkpoint_dir": "../checkpoints",
   "results_dir": "results",
-  "resume_from": "checkpoints/checkpoint_epoch_bis_011.pth"
+  "resume_from": "../checkpoints/checkpoint_epoch_049.pth"
 }
