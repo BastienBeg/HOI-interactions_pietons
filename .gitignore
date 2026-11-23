@@ -5,4 +5,3 @@ __pycache__/
 data/skipfile.txt
 mask-r-cnn/data/
 checkpoints/
-model/
