@@ -5,3 +5,7 @@ __pycache__/
 data/skipfile.txt
 mask-r-cnn/data/
 checkpoints/
+
+# Cache des poids torchvision (TORCH_HOME dans le conteneur)
+.cache/
+data/raw_images/

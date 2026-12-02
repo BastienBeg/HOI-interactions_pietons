@@ -1,0 +1,25 @@
+{
+  "name": "HOI interactions piétons (CPU)",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "postCreateCommand": "git config --global --add safe.directory /workspace && nbstripout --install",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-toolsai.jupyter"
+      ]
+    }
+  },
+  "runArgs": [
+    "--user",
+    "${localEnv:UID:1000}:${localEnv:GID:1000}"
+  ],
+  "containerEnv": {
+    "HOME": "/tmp"
+  }
+}

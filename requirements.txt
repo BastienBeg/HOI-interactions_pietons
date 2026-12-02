@@ -1,14 +1,24 @@
-matplotlib
-fiftyone
-numpy
-opencv-python
-tqdm
-pycocotools
-ipykernel
-requests
-parse
-requests_futures
-seaborn
-pytorch-ignite
-torchinfo
-ipywidgets
+# Dépendances du pipeline Mask R-CNN + tête HOI (entraînement, analyse, démo).
+# Versions testées sous Python 3.12 dans l'image Docker du repo.
+# torch/torchvision : sans GPU, installer la variante CPU (cf. Dockerfile) :
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 torchvision==0.29.2
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.5.5
+pillow==13.0.0
+matplotlib==3.11.2
+seaborn==0.13.2
+pandas==3.1.2
+scikit-learn==1.9.1
+tqdm==4.70.1
+pytorch-ignite==0.5.5
+
+# Téléchargement des images COCO du dataset (data/utils.py)
+opencv-python-headless==5.1.0.95
+parse==1.22.4
+requests==2.34.2
+requests-futures==1.1.0
+
+# Notebooks
+ipykernel==7.4.0
+nbstripout==0.9.2

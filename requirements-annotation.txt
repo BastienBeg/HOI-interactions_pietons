@@ -1,0 +1,7 @@
+# Dépendances supplémentaires pour l'outil d'annotation (dataset_generation/).
+# Non nécessaires pour l'entraînement ou la démo. L'outil utilise une fenêtre
+# matplotlib interactive : à lancer en local, pas dans le conteneur Docker.
+-r requirements.txt
+fiftyone==1.22.1
+pycocotools==2.0.11
+ipywidgets==8.1.9
