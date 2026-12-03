@@ -1,0 +1,1 @@
+{"label_smoothing": 0.1, "seed": 2, "num_epochs": 40, "output_dir": "mask-r-cnn/results/experiences/label_smoothing_01/s2", "weights_out": "mask-r-cnn/results/experiences/label_smoothing_01/s2/hoi_head.pth"}

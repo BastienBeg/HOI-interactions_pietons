@@ -12,3 +12,5 @@ data/raw_images/
 data/cache/
 mask-r-cnn/results/seeds/*/hoi_head.pth
 outputs/
+mask-r-cnn/results/experiences/*/s*/hoi_head.pth
+mask-r-cnn/results/experiences/*/s*/*.png

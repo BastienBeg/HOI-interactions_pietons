@@ -1,0 +1,1 @@
+{"flip_prob": 0.5, "seed": 3, "num_epochs": 40, "output_dir": "mask-r-cnn/results/experiences/flip_05/s3", "weights_out": "mask-r-cnn/results/experiences/flip_05/s3/hoi_head.pth"}

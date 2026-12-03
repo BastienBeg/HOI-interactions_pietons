@@ -1,0 +1,1 @@
+{"box_jitter": 0.05, "seed": 3, "num_epochs": 40, "output_dir": "mask-r-cnn/results/experiences/jitter_005/s3", "weights_out": "mask-r-cnn/results/experiences/jitter_005/s3/hoi_head.pth"}

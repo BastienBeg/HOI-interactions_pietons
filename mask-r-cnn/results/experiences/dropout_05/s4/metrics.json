@@ -1,0 +1,217 @@
+{
+  "config": {
+    "cache_file": "data/cache/features.pt",
+    "output_dir": "mask-r-cnn/results/experiences/dropout_05/s4",
+    "weights_out": "mask-r-cnn/results/experiences/dropout_05/s4/hoi_head.pth",
+    "split": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "seed": 4,
+    "batch_size": 4,
+    "learning_rate": 0.0005,
+    "num_epochs": 40,
+    "class_weights": [
+      0.1,
+      0.5,
+      2.0
+    ],
+    "dropout": 0.5,
+    "weight_decay": 0.0,
+    "label_smoothing": 0.0,
+    "box_jitter": 0.0,
+    "flip_prob": 0.0
+  },
+  "n_train": 722,
+  "n_val": 155,
+  "n_test": 156,
+  "best_epoch": 33,
+  "val": {
+    "epoch": 33,
+    "n_images": 155,
+    "paire_detectee": 0.9419354838709677,
+    "loss": 0.5957140925403138,
+    "BP_acc_global": 0.8129032258064516,
+    "BP_f1_global": 0.8370778267254038,
+    "BP_acc_velo": 0.7419354838709677,
+    "BP_f1_velo": 0.8148880105401846,
+    "BP_acc_skate": 0.8602150537634409,
+    "BP_f1_skate": 0.7871835443037974,
+    "BP_cm": {
+      "global": [
+        [
+          15,
+          103,
+          2
+        ],
+        [
+          8,
+          4,
+          23
+        ]
+      ],
+      "velo": [
+        [
+          8,
+          28,
+          2
+        ],
+        [
+          3,
+          3,
+          18
+        ]
+      ],
+      "skate": [
+        [
+          7,
+          75,
+          0
+        ],
+        [
+          5,
+          1,
+          5
+        ]
+      ]
+    },
+    "TP_acc_global": 0.7548387096774194,
+    "TP_f1_global": 0.8066713102701029,
+    "TP_acc_velo": 0.6451612903225806,
+    "TP_f1_velo": 0.7547238372093024,
+    "TP_acc_skate": 0.8279569892473119,
+    "TP_f1_skate": 0.7770161290322581,
+    "TP_cm": {
+      "global": [
+        [
+          23,
+          95,
+          2
+        ],
+        [
+          9,
+          4,
+          22
+        ]
+      ],
+      "velo": [
+        [
+          13,
+          23,
+          2
+        ],
+        [
+          4,
+          3,
+          17
+        ]
+      ],
+      "skate": [
+        [
+          10,
+          72,
+          0
+        ],
+        [
+          5,
+          1,
+          5
+        ]
+      ]
+    }
+  },
+  "test": {
+    "n_images": 156,
+    "paire_detectee": 0.9423076923076923,
+    "loss": 2.084301433407504,
+    "BP_acc_global": 0.75,
+    "BP_f1_global": 0.7210591133004927,
+    "BP_acc_velo": 0.5967741935483871,
+    "BP_f1_velo": 0.66773276474769,
+    "BP_acc_skate": 0.851063829787234,
+    "BP_f1_skate": 0.680952380952381,
+    "BP_cm": {
+      "global": [
+        [
+          15,
+          101,
+          4
+        ],
+        [
+          9,
+          11,
+          16
+        ]
+      ],
+      "velo": [
+        [
+          9,
+          24,
+          4
+        ],
+        [
+          6,
+          6,
+          13
+        ]
+      ],
+      "skate": [
+        [
+          6,
+          77,
+          0
+        ],
+        [
+          3,
+          5,
+          3
+        ]
+      ]
+    },
+    "TP_acc_global": 0.6923076923076923,
+    "TP_f1_global": 0.6693901617250674,
+    "TP_acc_velo": 0.5,
+    "TP_f1_velo": 0.5845352564102564,
+    "TP_acc_skate": 0.8191489361702128,
+    "TP_f1_skate": 0.6767857142857143,
+    "TP_cm": {
+      "global": [
+        [
+          21,
+          95,
+          4
+        ],
+        [
+          14,
+          9,
+          13
+        ]
+      ],
+      "velo": [
+        [
+          12,
+          21,
+          4
+        ],
+        [
+          9,
+          6,
+          10
+        ]
+      ],
+      "skate": [
+        [
+          9,
+          74,
+          0
+        ],
+        [
+          5,
+          3,
+          3
+        ]
+      ]
+    }
+  }
+}

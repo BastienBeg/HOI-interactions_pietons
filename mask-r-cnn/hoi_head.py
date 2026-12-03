@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 
 class HOIHead(nn.Module):
-    def __init__(self, geom_dim=14, hidden_dim=128, out_classes=3):
+    def __init__(self, geom_dim=14, hidden_dim=128, out_classes=3, dropout=0.0):
         super().__init__()
 
         # Réduction CNN pour les features humains
@@ -27,12 +27,11 @@ class HOIHead(nn.Module):
             nn.Flatten() # [8 * 49 = 392]
         )
 
-        # Classifieur
-        self.classifier = nn.Sequential(
-            nn.Linear(392 + 392 + geom_dim, hidden_dim),
-            nn.ReLU(),
-            nn.Linear(hidden_dim, out_classes)
-        )
+        # Classifieur (dropout optionnel avant chaque couche dense)
+        layers = [nn.Linear(392 + 392 + geom_dim, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, out_classes)]
+        if dropout > 0:
+            layers = [nn.Dropout(dropout), layers[0], layers[1], nn.Dropout(dropout), layers[2]]
+        self.classifier = nn.Sequential(*layers)
 
     def compute_pair_geometry(self, h_boxes, o_boxes):
         """

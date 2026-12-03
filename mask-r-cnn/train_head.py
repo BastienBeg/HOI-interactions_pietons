@@ -42,6 +42,12 @@ DEFAULT_CONFIG = {
     "learning_rate": 5e-4,
     "num_epochs": 100,
     "class_weights": [0.1, 0.5, 2.0],  # not concerned, using, passif
+    # Régularisation et augmentation (désactivées par défaut)
+    "dropout": 0.0,          # dropout dans le classifieur de la tête
+    "weight_decay": 0.0,     # > 0 : AdamW avec ce weight decay (sinon Adam)
+    "label_smoothing": 0.0,
+    "box_jitter": 0.0,       # bruit gaussien sur les boîtes (écart-type relatif à la taille de la boîte)
+    "flip_prob": 0.0,        # probabilité de flip horizontal (features RoI retournées + boîtes en miroir)
 }
 OBJECT_NAMES = {2: "velo", 41: "skate"}
 
@@ -87,6 +93,31 @@ def targets_of(rec):
     if rec['gt_idx'] != -1:
         labels[rec['gt_idx']] = rec['hoi_label']
     return labels
+
+
+def augment(rec, config):
+    """
+    Augmentations sur les données en cache (entraînement uniquement) :
+      - flip horizontal approché : on retourne les cartes de features RoI 7x7 et on met les boîtes en miroir
+        (les features de la FPN ne sont qu'approximativement équivariantes au flip, mais c'est gratuit) ;
+      - jitter : bruit gaussien sur les coordonnées des boîtes (ne modifie que les features géométriques).
+    L'ordre des paires ne change pas, donc les cibles restent valides.
+    """
+    if config['flip_prob'] == 0 and config['box_jitter'] == 0:
+        return rec
+    rec = dict(rec)
+    h_boxes, o_boxes = rec['h_boxes'].clone(), rec['o_boxes'].clone()
+    if random.random() < config['flip_prob']:
+        rec['h_feats'] = rec['h_feats'].flip(-1)
+        rec['o_feats'] = rec['o_feats'].flip(-1)
+        h_boxes[:, [0, 2]] = 1 - h_boxes[:, [2, 0]]
+        o_boxes[:, [0, 2]] = 1 - o_boxes[:, [2, 0]]
+    if config['box_jitter'] > 0:
+        for boxes in (h_boxes, o_boxes):
+            size = (boxes[:, 2:] - boxes[:, :2]).repeat(1, 2)
+            boxes += torch.randn_like(boxes) * config['box_jitter'] * size
+    rec['h_boxes'], rec['o_boxes'] = h_boxes, o_boxes
+    return rec
 
 
 def head_forward(head, rec):
@@ -165,9 +196,15 @@ def fit(train, val, config, verbose=True):
     Entraîne une tête HOI sur `train` et garde les poids de l'epoch au meilleur F1 macro TP sur `val`.
     Renvoie (tête avec les meilleurs poids, métriques val de la meilleure epoch, historique par epoch).
     """
-    head = HOIHead()
-    optimizer = torch.optim.Adam(head.parameters(), lr=config['learning_rate'])
-    criterion = torch.nn.CrossEntropyLoss(weight=torch.tensor(config['class_weights']))
+    head = HOIHead(dropout=config['dropout'])
+    if config['weight_decay'] > 0:
+        optimizer = torch.optim.AdamW(head.parameters(), lr=config['learning_rate'], weight_decay=config['weight_decay'])
+    else:
+        optimizer = torch.optim.Adam(head.parameters(), lr=config['learning_rate'])
+    criterion = torch.nn.CrossEntropyLoss(weight=torch.tensor(config['class_weights']),
+                                          label_smoothing=config['label_smoothing'])
+    # la validation utilise toujours la loss pondérée sans lissage, pour rester comparable entre variantes
+    val_criterion = torch.nn.CrossEntropyLoss(weight=torch.tensor(config['class_weights']))
     trainable = [r for r in train if r['has_pairs']]
 
     history, best, best_state = [], None, None
@@ -178,7 +215,7 @@ def fit(train, val, config, verbose=True):
         train_losses = []
         for b in range(0, len(trainable), config['batch_size']):
             batch = trainable[b:b + config['batch_size']]
-            logits = torch.cat([head_forward(head, r) for r in batch])
+            logits = torch.cat([head_forward(head, augment(r, config)) for r in batch])
             labels = torch.cat([targets_of(r) for r in batch])
             loss = criterion(logits, labels)
             optimizer.zero_grad()
@@ -186,7 +223,7 @@ def fit(train, val, config, verbose=True):
             optimizer.step()
             train_losses.append(loss.item())
 
-        m = evaluate(head, val, criterion)
+        m = evaluate(head, val, val_criterion)
         row = {'epoch': epoch, 'train_loss': float(np.mean(train_losses)), 'val_loss': m['loss'],
                **{k: v for k, v in m.items() if k.startswith(('BP_acc', 'TP_acc', 'BP_f1', 'TP_f1'))},
                'epoch_time': time.time() - start}

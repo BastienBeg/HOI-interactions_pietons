@@ -1,0 +1,1 @@
+{"class_weights": [0.1, 0.5, 1.0], "seed": 0, "num_epochs": 40, "output_dir": "mask-r-cnn/results/experiences/poids_using05_passif1/s0", "weights_out": "mask-r-cnn/results/experiences/poids_using05_passif1/s0/hoi_head.pth"}
