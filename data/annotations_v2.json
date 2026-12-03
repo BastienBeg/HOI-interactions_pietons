@@ -1,0 +1,536 @@
+{
+ "version": 2,
+ "guide": "docs/guide_annotation.md",
+ "images": {
+  "000000260088": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 193179,
+     "objet": 127245,
+     "label": "proche"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 29.6,
+   "date": "2026-12-03T13:20:34"
+  },
+  "000000274409": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 496444,
+     "objet": 343988,
+     "label": "proche"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 2.9,
+   "date": "2026-12-03T13:20:36"
+  },
+  "000000162858": {
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 73.6,
+   "date": "2026-12-03T13:21:50"
+  },
+  "000000261888": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 204595,
+     "objet": 129693,
+     "label": "sur_arret"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 9.6,
+   "date": "2026-12-03T13:22:00"
+  },
+  "000000136565": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 2162268,
+     "objet": 643522,
+     "label": "tient"
+    },
+    {
+     "personne": 1270440,
+     "objet": 124891,
+     "label": "tient"
+    },
+    {
+     "personne": 1275433,
+     "objet": 2035332,
+     "label": "incertain"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 72.5,
+   "date": "2026-12-03T13:23:12"
+  },
+  "000000413689": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 236935,
+     "objet": 125582,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 25.6,
+   "date": "2026-12-03T13:23:38"
+  },
+  "000000336209": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 1707146,
+     "objet": 640671,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 5.2,
+   "date": "2026-12-03T13:23:43"
+  },
+  "000000114183": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 478711,
+     "objet": 344059,
+     "label": "sur_arret"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 9.9,
+   "date": "2026-12-03T13:23:53"
+  },
+  "000000370813": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 1723948,
+     "objet": 638070,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 4.3,
+   "date": "2026-12-03T13:23:57"
+  },
+  "000000319647": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 430668,
+     "objet": 642705,
+     "label": "sur_arret"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 4.0,
+   "date": "2026-12-03T13:24:01"
+  },
+  "000000167486": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 230992,
+     "objet": 128454,
+     "label": "sur_arret"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 20.5,
+   "date": "2026-12-03T13:24:22"
+  },
+  "000000310442": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 210196,
+     "objet": 125380,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 8.0,
+   "date": "2026-12-03T13:24:30"
+  },
+  "000000548939": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 433198,
+     "objet": 644168,
+     "label": "proche"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 4.7,
+   "date": "2026-12-03T13:24:34"
+  },
+  "000000363455": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 194152,
+     "objet": 127807,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 213200,
+     "objet": 1764781,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 13.2,
+   "date": "2026-12-03T13:24:48"
+  },
+  "000000534297": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 489338,
+     "objet": 2181271,
+     "label": "tient"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 4.5,
+   "date": "2026-12-03T13:24:52"
+  },
+  "000000121006": {
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 14.1,
+   "date": "2026-12-03T13:25:06"
+  },
+  "000000282293": {
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 26.8,
+   "date": "2026-12-03T13:25:33"
+  },
+  "000000310278": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 186703,
+     "objet": 131012,
+     "label": "sur_arret"
+    },
+    {
+     "personne": 2162847,
+     "objet": 1767325,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 21.5,
+   "date": "2026-12-03T13:25:55"
+  },
+  "000000221523": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 190143,
+     "objet": 129841,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 10.1,
+   "date": "2026-12-03T13:26:05"
+  },
+  "000000279278": {
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 5.2,
+   "date": "2026-12-03T13:26:10"
+  },
+  "000000231334": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 441260,
+     "objet": 645990,
+     "label": "proche"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 10.8,
+   "date": "2026-12-03T13:26:21"
+  },
+  "000000080471": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 191909,
+     "objet": 125969,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 9.3,
+   "date": "2026-12-03T13:26:30"
+  },
+  "000000438081": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 198098,
+     "objet": 126992,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 9.3,
+   "date": "2026-12-03T13:26:39"
+  },
+  "000000197001": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 430731,
+     "objet": 1859988,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 3.7,
+   "date": "2026-12-03T13:26:43"
+  },
+  "000000034551": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 476768,
+     "objet": 343909,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 3.7,
+   "date": "2026-12-03T13:26:47"
+  },
+  "000000362520": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 429411,
+     "objet": 639298,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 3.0,
+   "date": "2026-12-03T13:26:50"
+  },
+  "000000187473": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 199675,
+     "objet": 126584,
+     "label": "sur_arret"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 10.5,
+   "date": "2026-12-03T13:27:00"
+  },
+  "000000455328": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 428594,
+     "objet": 640961,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 3.0,
+   "date": "2026-12-03T13:27:03"
+  },
+  "000000155498": {
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 19.9,
+   "date": "2026-12-03T13:27:23"
+  },
+  "000000163571": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 205394,
+     "objet": 127572,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 8.7,
+   "date": "2026-12-03T13:27:32"
+  },
+  "000000483971": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 1722912,
+     "objet": 128038,
+     "label": "proche"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 4.3,
+   "date": "2026-12-03T13:27:36"
+  },
+  "000000145665": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 435809,
+     "objet": 638113,
+     "label": "proche"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 4.2,
+   "date": "2026-12-03T13:27:40"
+  },
+  "000000099941": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 429871,
+     "objet": 643401,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 6.4,
+   "date": "2026-12-03T13:27:47"
+  },
+  "000000549394": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 434657,
+     "objet": 639735,
+     "label": "tient"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 3.3,
+   "date": "2026-12-03T13:27:50"
+  },
+  "000000319607": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 195569,
+     "objet": 127950,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 2.5,
+   "date": "2026-12-03T13:27:53"
+  },
+  "000000383768": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 454176,
+     "objet": 639034,
+     "label": "tient"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 7.7,
+   "date": "2026-12-03T13:28:00"
+  },
+  "000000319139": {
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 16.1,
+   "date": "2026-12-03T13:28:16"
+  },
+  "000000117371": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 259686,
+     "objet": 129675,
+     "label": "tient"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 8.4,
+   "date": "2026-12-03T13:28:25"
+  },
+  "000000076547": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 188853,
+     "objet": 125428,
+     "label": "proche"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 4.4,
+   "date": "2026-12-03T13:28:29"
+  },
+  "000000376731": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 198354,
+     "objet": 126007,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 4.3,
+   "date": "2026-12-03T13:28:34"
+  },
+  "000000234554": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 451918,
+     "objet": 638485,
+     "label": "sur_arret"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 10.8,
+   "date": "2026-12-03T13:28:44"
+  },
+  "000000156500": {
+   "statut": "annotee",
+   "paires": [
+    {
+     "personne": 466239,
+     "objet": 640988,
+     "label": "sur_mouvement"
+    }
+   ],
+   "commentaire": "",
+   "duree_s": 4.2,
+   "date": "2026-12-03T13:28:48"
+  }
+ }
+}

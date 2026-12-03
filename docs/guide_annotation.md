@@ -90,17 +90,26 @@ le label v2 est une proposition, **à confirmer par Bastien** en revoyant l'imag
 
 ## Outil
 
+Depuis la racine du repo, avec l'image Docker du README (`docker build -t hoi-pietons .`). Chaque commande
+démarre un conteneur qui lance le script, et le conteneur s'arrête et se supprime à la fin (Ctrl+C pour l'outil).
+
 ```bash
-# une fois : annotations d'instances COCO et images manquantes (~240 Mo + ~1900 images, non versionnés)
-python dataset_generation/prepare_v2.py
-# annotation (images v1, les plus suspectes de l'audit d'abord), puis ouvrir http://127.0.0.1:7860
-python dataset_generation/annotation_app.py
-# images écartées en v1, ou réannotation à l'aveugle pour la mesure de cohérence
-python dataset_generation/annotation_app.py --source skipfile
-python dataset_generation/annotation_app.py --controle 100
+# Une seule fois : annotations d'instances COCO et images manquantes (~240 Mo + ~1900 images, non versionnés)
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/workspace hoi-pietons \
+    python dataset_generation/prepare_v2.py
+
+# Annotation : lancer, puis ouvrir http://localhost:7860 (Ctrl+C pour arrêter, on reprend où on s'était arrêté)
+docker run --rm -it --user "$(id -u):$(id -g)" -e HOME=/tmp -p 7860:7860 -v "$PWD":/workspace hoi-pietons \
+    python dataset_generation/annotation_app.py
 ```
 
-Avec Docker, ajouter `-p 7860:7860` à la commande `docker run` du README.
+Options à ajouter à la fin de la commande d'annotation :
+
+- `--source skipfile` : images écartées en v1 (`--source tout` : v1 puis skipfile) ;
+- `--controle 100` : réannotation à l'aveugle de 100 images déjà annotées, pour la mesure de cohérence
+  (résultat dans `data/annotations_v2_controle.json`).
+
+Sans Docker, avec les dépendances de `requirements.txt` installées : `python dataset_generation/annotation_app.py`.
 
 L'outil affiche toutes les instances COCO numérotées (P1, P2… pour les personnes, V1… pour les vélos, S1… pour
 les skateboards) et une vignette par paire plausible (boîtes qui se touchent ou proches). Une paire absente de la
