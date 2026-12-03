@@ -7,7 +7,7 @@ le porte, est à côté) ou **n'est pas concernée** par cet objet.
 Le modèle est entraîné sur un dataset de **1033 images annotées par nos soins** à partir de MS-COCO.
 
 Projet de recherche d'un semestre (TX) à l'UTC (Université de Technologie de Compiègne),
-réalisé en binôme et encadré par un enseignant-chercheur du laboratoire Heudiasyc.
+réalisé en binôme et encadré par Julien Moreau, enseignant-chercheur au laboratoire Heudiasyc.
 
 <p align="center">
   <img src="docs/images/demo.gif" alt="Démo : image, détections Mask R-CNN, puis paire principale et interaction prédite" width="560">
@@ -127,6 +127,7 @@ flowchart LR
 
 Code : [mask_rcnn.py](mask-r-cnn/mask_rcnn.py) (modèle), [hoi_head.py](mask-r-cnn/hoi_head.py) (tête HOI),
 [train_head.py](mask-r-cnn/train_head.py) (entraînement et évaluation).
+Détail du fonctionnement de Mask R-CNN et du branchement de la tête : [docs/fonctionnement_mask_rcnn.md](docs/fonctionnement_mask_rcnn.md).
 
 ## Dataset
 
@@ -250,14 +251,14 @@ fine-tuning partiel de Mask R-CNN.
 ├── data/dataset.json         # annotations (1033 images)
 ├── model/hoi_head.pth        # poids de la tête HOI (3 Mo)
 ├── examples/                 # images d'exemple (COCO, licences CC)
-├── docs/                     # images du README et script du GIF
+├── docs/                     # notes d'architecture, images du README, script du GIF
 └── archive/                  # rapport de 2025, ancien pipeline, phase de perception Detectron2
 ```
 
 ## Contexte et crédits
 
 Projet réalisé en 2025 dans le cadre d'une TX (projet de recherche d'un semestre) à l'UTC, par
-**Bastien Béghin** et **Oscar Letulier**, encadré par un enseignant-chercheur du laboratoire Heudiasyc.
+**Bastien Béghin** et **Oscar Letulier**, encadré par **Julien Moreau** (enseignant-chercheur, laboratoire Heudiasyc).
 Le projet est parti d'un besoin de perception pour un véhicule autonome (association Utonome) avant de se
 recentrer sur la détection d'interactions ; cette première phase (segmentation panoptique avec Detectron2,
 nœud ROS 2) est archivée dans [archive/perception_detectron2/](archive/perception_detectron2/).
@@ -282,4 +283,4 @@ Because the detector is frozen, its outputs are cached once, which makes trainin
 72.9 % ± 2.5 of images (macro F1 0.74), and classifies the annotated pair correctly in 79.7 % ± 4.2 of images.
 A command-line demo and a Gradio web app run on CPU in Docker (see *Démarrage rapide*).
 
-Semester research project (UTC, Heudiasyc lab), by Bastien Béghin and Oscar Letulier.
+Semester research project at UTC, by Bastien Béghin and Oscar Letulier, supervised by Julien Moreau (Heudiasyc lab).

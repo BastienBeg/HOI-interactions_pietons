@@ -1,5 +1,5 @@
-import fiftyone as fo
 import fiftyone.zoo as foz
+import os
 import utils
 # Télécharger COCO dataset
 classe = "bicycle"
@@ -14,7 +14,7 @@ dataset = foz.load_zoo_dataset(
 )
 
 # Exemple d'utilisation
-json_path = "data/dataset.json"
+json_path = os.path.join(utils.REPO_ROOT, "data", "dataset.json")
 donnees = utils.annotate_save_dataset(json_path, len(dataset), classe, dataset)
 
 # Pour reprendre un traitement interrompu plus tard

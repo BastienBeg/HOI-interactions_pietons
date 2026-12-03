@@ -12,6 +12,9 @@ import zlib
 import parse
 from requests_futures.sessions import FuturesSession
 
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKIPFILE = os.path.join(REPO_ROOT, "data", "skipfile.txt")
+
 
 def get_masks(sample, type_object):
     """
@@ -778,7 +781,7 @@ def add_to_skipfile(image_number):
     Args:
         image_number (str): Numéro de l'image à ajouter
     """
-    with open("data/skipfile.txt", "a") as f:
+    with open(SKIPFILE, "a") as f:
         f.write(f"{image_number}\n")
     # print(f"Image {image_number} ajoutée au fichier de saut.")
 
@@ -789,10 +792,10 @@ def get_skip_list():
     Returns:
         set: Un ensemble contenant les numéros d'images à ignorer
     """
-    if not os.path.exists("data/skipfile.txt"):
+    if not os.path.exists(SKIPFILE):
         return set()
     
-    with open("data/skipfile.txt", "r") as f:
+    with open(SKIPFILE, "r") as f:
         skip_images = {line.strip() for line in f}
     
     return skip_images

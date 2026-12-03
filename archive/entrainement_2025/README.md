@@ -1,12 +1,19 @@
-# Entraînement et analyse de 2025 (bout en bout)
+# Code de 2025 (entraînement et analyse de bout en bout)
 
-Pipeline utilisé pendant la TX : `hoi_trainer.py` refait le forward complet de Mask R-CNN
-à chaque epoch (environ 107 s/epoch sur GPU, ~3 h pour 100 epochs), `analyse.ipynb` calcule
-les matrices de confusion (avec `fonction_analyse.py`) à partir d'un checkpoint (`model_v3.pth`, non conservé).
+Version du code utilisée pendant la TX, conservée telle quelle : c'est elle qui a produit les résultats
+du rapport (`../rapport_TX_HOI_2025.pdf`) et les figures de `../resultats_2025/`.
 
-Remplacé par `mask-r-cnn/cache_features.py` + `mask-r-cnn/train_head.py` : Mask R-CNN étant gelé,
-ses features sont calculées une seule fois, et l'entraînement de la tête HOI prend quelques secondes
-par epoch, sur CPU comme sur GPU.
+- `mask_rcnn.py`, `hoi_head.py`, `custom_dl.py` : modèle, tête HOI et dataset dans leur version de 2025.
+  `mask_rcnn.py` contient le bug corrigé depuis : avec un batch de plusieurs images, les features RoI
+  étaient toutes extraites sur la carte de features de la première image (et dans le mauvais repère d'échelle).
+- `hoi_trainer.py`, `train.ipynb`, `training_config.json` : entraînement de bout en bout, qui refait le forward
+  complet de Mask R-CNN à chaque epoch (environ 107 s par epoch sur GPU, ~3 h pour 100 epochs).
+- `fonction_analyse.py`, `analyse.ipynb` : matrices de confusion et affichage des erreurs, à partir d'un checkpoint
+  (`model_v3.pth`) qui n'a pas été conservé.
 
-Ces fichiers sont conservés tels quels (ils importent les modules de `mask-r-cnn/` et ne se lancent
-pas depuis ce dossier).
+Le dossier est autonome (les imports pointent vers les fichiers de ce dossier), mais les chemins de données
+sont ceux de l'ancienne organisation (`../data`, `../checkpoints`) et `seaborn` / `pytorch-ignite` ne font plus
+partie de `requirements.txt`.
+
+Remplacé par `mask-r-cnn/` : extraction des features corrigée, cache des sorties de Mask R-CNN
+(`cache_features.py`), entraînement et évaluation de la tête HOI sur ce cache (`train_head.py`).

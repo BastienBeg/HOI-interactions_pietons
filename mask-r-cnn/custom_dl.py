@@ -1,9 +1,8 @@
 import json
 import torch
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import Dataset
 from PIL import Image
 import torchvision.transforms as transforms
-import numpy as np
 import os
 from torchvision.ops import box_iou
 
@@ -112,50 +111,7 @@ class HOIDataset(Dataset):
         
         return image, target
 
-def collate_fn(batch):
-    """
-    Fonction de collate personnalisée pour gérer les batches de tailles variables
-    """
-    images, targets = zip(*batch)
-    return list(images), list(targets)
-
-def create_hoi_dataloader(json_file, root_dir, batch_size=4, shuffle=True, num_workers=2):
-    """
-    Crée un DataLoader pour le dataset HOI
-    
-    Args:
-        json_file: Chemin vers le fichier JSON
-        root_dir: Répertoire racine des images
-        batch_size: Taille du batch
-        shuffle: Mélanger les données
-        num_workers: Nombre de workers pour le chargement
-    
-    Returns:
-        DataLoader configuré pour Mask R-CNN
-    """
-    
-    # Transformations pour l'entraînement
-    train_transforms = transforms.Compose([
-        transforms.ToTensor(),
-        # Normalisation standard pour les modèles pré-entraînés
-        # transforms.Normalize(mean=[0.485, 0.456, 0.406], 
-        #                    std=[0.229, 0.224, 0.225])
-    ])
-    
-    dataset = HOIDataset(json_file, root_dir, transform=train_transforms)
-    
-    dataloader = DataLoader(
-        dataset,
-        batch_size=batch_size,
-        shuffle=shuffle,
-        num_workers=num_workers,
-        collate_fn=collate_fn,
-        pin_memory=True if torch.cuda.is_available() else False
-    )
-    
-    return dataloader, dataset
-
-# Fonction pour calculer les targets HoI à partir du dataset
+# Appariement entre les paires détectées et la paire annotée
 
 def find_matching_pair(pair_boxes, gt_h_box, gt_o_box):
     """
@@ -185,25 +141,3 @@ def find_matching_pair(pair_boxes, gt_h_box, gt_o_box):
                 best_iou = iou_h + iou_o
                 best_idx = i
     return best_idx
-
-def create_target(output, target):
-    """
-    prend les sorties du modèle et les target brut du dataset, pour créer la liste des vrais classes
-    pour chaque paire (human, object)
-    Args:
-        output: sortie du modèle, dictionnaire avec 'hoi_logits' et 'boxes'
-        target: cible brute du dataset, dictionnaire avec 'boxes', 'labels', etc.
-    Returns:
-        hoi_labels: liste des labels HOI pour chaque paire (human, object)
-    """
-    device = output["hoi_logits"].device 
-    nb_paires = output["hoi_logits"].shape[0]
-    hoi_labels = torch.zeros(nb_paires, dtype=torch.int64, device=device)
-    paire_boxes = output["pair_boxes"]  # [N_paires, 8]
-    gt_h_boxe = target["boxes"][0] # [N_humains, 4]
-    gt_o_boxe = target["boxes"][1] # [N_objets, 4]
-    gt_label = target["hoi_label"] # si gt_label = 1 alors using, si 2 alors passif
-    pair_idx = find_matching_pair(paire_boxes, gt_h_boxe, gt_o_boxe)
-    if pair_idx != -1:
-        hoi_labels[pair_idx] = gt_label  # On met le label de la paire correspondante
-    return hoi_labels

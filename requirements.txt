@@ -7,11 +7,10 @@ torchvision==0.29.2
 numpy==2.5.5
 pillow==13.0.0
 matplotlib==3.11.2
-seaborn==0.13.2
 pandas==3.1.2
 scikit-learn==1.9.1
 tqdm==4.70.1
-pytorch-ignite==0.5.5
+torchinfo==1.8.0  # mask-r-cnn/fonctionnement_mask_rcnn (exploration)
 
 # Téléchargement des images COCO du dataset (data/utils.py)
 opencv-python-headless==5.1.0.95
