@@ -1,0 +1,254 @@
+"""
+Entraîne la tête HOI sur les features pré-calculées par cache_features.py, puis l'évalue.
+
+Protocole :
+  - split stratifié (type d'objet x interaction) train / val / test, graine fixe ;
+  - à chaque epoch, évaluation sur val ; on garde l'epoch au meilleur F1 macro (méthode TP) ;
+  - les résultats annoncés sont calculés une seule fois sur test, avec ces poids.
+
+Usage (depuis la racine du repo) :
+    python mask-r-cnn/train_head.py --config mask-r-cnn/configs/baseline.json
+"""
+import argparse
+import json
+import os
+import random
+import sys
+import time
+from collections import defaultdict
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import torch  # noqa: E402
+from sklearn.metrics import confusion_matrix, f1_score  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from custom_dl import find_matching_pair  # noqa: E402
+from hoi_head import HOIHead  # noqa: E402
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+DEFAULT_CONFIG = {
+    "cache_file": "data/cache/features.pt",
+    "output_dir": "mask-r-cnn/results/baseline",
+    "weights_out": "model/hoi_head.pth",
+    "split": [0.7, 0.15, 0.15],
+    "seed": 42,
+    "batch_size": 4,
+    "learning_rate": 5e-4,
+    "num_epochs": 100,
+    "class_weights": [0.1, 0.5, 2.0],  # not concerned, using, passif
+}
+OBJECT_NAMES = {2: "velo", 41: "skate"}
+
+
+# ----------------------------------------------------------------------------- données
+
+def pair_boxes_of(rec):
+    """Boîtes des paires dans le même ordre que HOIHead : paire k = (personne k // N_o, objet k % N_o)."""
+    n_h, n_o = len(rec['h_boxes']), len(rec['o_boxes'])
+    return torch.cat([rec['h_boxes'].repeat_interleave(n_o, dim=0), rec['o_boxes'].repeat(n_h, 1)], dim=1)
+
+
+def prepare(records):
+    """Ajoute à chaque image l'indice de la paire annotée parmi les paires détectées (-1 si absente)."""
+    for rec in records:
+        rec['has_pairs'] = len(rec['h_boxes']) > 0 and len(rec['o_boxes']) > 0
+        rec['gt_idx'] = -1
+        if rec['has_pairs']:
+            rec['gt_idx'] = find_matching_pair(pair_boxes_of(rec), rec['gt_boxes'][0], rec['gt_boxes'][1])
+    return records
+
+
+def stratified_split(records, ratios, seed):
+    groups = defaultdict(list)
+    for i, rec in enumerate(records):
+        groups[(rec['object_type'], rec['hoi_label'])].append(i)
+    rng = random.Random(seed)
+    splits = ([], [], [])
+    for key in sorted(groups):
+        idx = groups[key]
+        rng.shuffle(idx)
+        n_train = round(ratios[0] * len(idx))
+        n_val = round(ratios[1] * len(idx))
+        splits[0].extend(idx[:n_train])
+        splits[1].extend(idx[n_train:n_train + n_val])
+        splits[2].extend(idx[n_train + n_val:])
+    return [[records[i] for i in s] for s in splits]
+
+
+def targets_of(rec):
+    """Cible de chaque paire : label annoté pour la paire retrouvée, 0 (not concerned) pour les autres."""
+    labels = torch.zeros(len(rec['h_boxes']) * len(rec['o_boxes']), dtype=torch.long)
+    if rec['gt_idx'] != -1:
+        labels[rec['gt_idx']] = rec['hoi_label']
+    return labels
+
+
+def head_forward(head, rec):
+    logits, _ = head(rec['h_feats'].float(), rec['o_feats'].float(), rec['h_boxes'], rec['o_boxes'])
+    return logits
+
+
+# ----------------------------------------------------------------------------- évaluation
+
+@torch.no_grad()
+def evaluate(head, records, criterion=None):
+    """
+    Deux méthodes, comme dans le rapport de 2025, mais en comptant toutes les images :
+      - BP (bonne paire) : on regarde la classe prédite pour la paire annotée ;
+      - TP (toutes paires) : le modèle choisit lui-même la paire principale (max des probas
+        using/passif) ; la prédiction n'est correcte que si c'est la paire annotée et que la classe est juste.
+    Si Mask R-CNN n'a pas détecté la paire annotée, la prédiction vaut 0 (not concerned) : c'est une erreur.
+    """
+    head.eval()
+    y_true, pred_bp, pred_tp, obj = [], [], [], []
+    losses = []
+    for rec in records:
+        y_true.append(rec['hoi_label'])
+        obj.append(rec['object_type'])
+        if not rec['has_pairs']:
+            pred_bp.append(0)
+            pred_tp.append(0)
+            continue
+        logits = head_forward(head, rec)
+        if criterion is not None:
+            losses.append(criterion(logits, targets_of(rec)).item())
+        probs = torch.softmax(logits, dim=1)
+        main_idx = probs[:, 1:].max(dim=1).values.argmax().item()
+        pred_bp.append(probs[rec['gt_idx']].argmax().item() if rec['gt_idx'] != -1 else 0)
+        pred_tp.append(probs[main_idx].argmax().item() if main_idx == rec['gt_idx'] else 0)
+
+    y_true, obj = np.array(y_true), np.array(obj)
+    out = {'n_images': len(records),
+           'paire_detectee': float(np.mean([r['gt_idx'] != -1 for r in records]))}
+    if losses:
+        out['loss'] = float(np.mean(losses))
+    for name, pred in (('BP', np.array(pred_bp)), ('TP', np.array(pred_tp))):
+        for subset, mask in (('global', np.ones_like(obj, dtype=bool)), ('velo', obj == 2), ('skate', obj == 41)):
+            out[f'{name}_acc_{subset}'] = float((pred[mask] == y_true[mask]).mean())
+            out[f'{name}_f1_{subset}'] = float(f1_score(y_true[mask], pred[mask], labels=[1, 2],
+                                                         average='macro', zero_division=0))
+        out[f'{name}_cm'] = {s: confusion_matrix(y_true[m], pred[m], labels=[0, 1, 2])[1:].tolist()
+                             for s, m in (('global', np.ones_like(obj, dtype=bool)), ('velo', obj == 2),
+                                          ('skate', obj == 41))}
+    return out
+
+
+def plot_confusions(metrics, method, path, title_suffix=""):
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.2))
+    for ax, subset in zip(axes, ('global', 'velo', 'skate')):
+        cm = np.array(metrics[f'{method}_cm'][subset])
+        ax.imshow(cm, cmap='Blues')
+        for (i, j), v in np.ndenumerate(cm):
+            ax.text(j, i, str(v), ha='center', va='center', color='white' if v > cm.max() / 2 else 'black')
+        ax.set_xticks(range(3), ['non trouvée /\nnot concerned', 'using', 'passif'])
+        ax.set_yticks(range(2), ['using', 'passif'])
+        ax.set_xlabel('Prédit')
+        ax.set_ylabel('Annoté')
+        ax.set_title(f"{subset} — acc {metrics[f'{method}_acc_{subset}']:.1%}, "
+                     f"F1 {metrics[f'{method}_f1_{subset}']:.2f}")
+    fig.suptitle(f"Matrices de confusion {method}{title_suffix}")
+    fig.tight_layout()
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+
+
+# ----------------------------------------------------------------------------- entraînement
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--config", help="fichier JSON qui surcharge DEFAULT_CONFIG")
+    args = parser.parse_args()
+
+    config = dict(DEFAULT_CONFIG)
+    if args.config:
+        with open(args.config) as f:
+            config.update(json.load(f))
+    path = lambda p: os.path.join(REPO_ROOT, p)  # noqa: E731
+    os.makedirs(path(config['output_dir']), exist_ok=True)
+    os.makedirs(os.path.dirname(path(config['weights_out'])), exist_ok=True)
+
+    random.seed(config['seed'])
+    torch.manual_seed(config['seed'])
+
+    records = prepare(torch.load(path(config['cache_file']))['records'])
+    train, val, test = stratified_split(records, config['split'], config['seed'])
+    print(f"split : {len(train)} train / {len(val)} val / {len(test)} test")
+
+    head = HOIHead()
+    optimizer = torch.optim.Adam(head.parameters(), lr=config['learning_rate'])
+    criterion = torch.nn.CrossEntropyLoss(weight=torch.tensor(config['class_weights']))
+    trainable = [r for r in train if r['has_pairs']]
+
+    history, best = [], None
+    for epoch in range(config['num_epochs']):
+        start = time.time()
+        head.train()
+        random.shuffle(trainable)
+        train_losses = []
+        for b in range(0, len(trainable), config['batch_size']):
+            batch = trainable[b:b + config['batch_size']]
+            logits = torch.cat([head_forward(head, r) for r in batch])
+            labels = torch.cat([targets_of(r) for r in batch])
+            loss = criterion(logits, labels)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            train_losses.append(loss.item())
+
+        m = evaluate(head, val, criterion)
+        row = {'epoch': epoch, 'train_loss': float(np.mean(train_losses)), 'val_loss': m['loss'],
+               **{k: v for k, v in m.items() if k.startswith(('BP_acc', 'TP_acc', 'BP_f1', 'TP_f1'))},
+               'epoch_time': time.time() - start}
+        history.append(row)
+        if best is None or m['TP_f1_global'] > best['TP_f1_global']:
+            best = {'epoch': epoch, **m}
+            torch.save(head.state_dict(), path(config['weights_out']))
+        if epoch % 10 == 0 or epoch == config['num_epochs'] - 1:
+            print(f"epoch {epoch:3d}  train {row['train_loss']:.3f}  val {row['val_loss']:.3f}  "
+                  f"BP acc {m['BP_acc_global']:.3f}  TP acc {m['TP_acc_global']:.3f}  "
+                  f"TP F1 {m['TP_f1_global']:.3f}  ({row['epoch_time']:.1f}s)")
+
+    out_dir = path(config['output_dir'])
+    pd.DataFrame(history).to_csv(os.path.join(out_dir, 'training_metrics.csv'), index=False)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.5))
+    h = pd.DataFrame(history)
+    ax1.plot(h['epoch'], h['train_loss'], label='train')
+    ax1.plot(h['epoch'], h['val_loss'], label='validation')
+    ax1.set_xlabel('epoch'), ax1.set_ylabel('loss'), ax1.legend(), ax1.grid(alpha=0.3)
+    for col, label in (('BP_acc_global', 'accuracy BP'), ('TP_acc_global', 'accuracy TP'), ('TP_f1_global', 'F1 macro TP')):
+        ax2.plot(h['epoch'], h[col], label=label)
+    ax2.axvline(best['epoch'], color='grey', ls='--', lw=1, label=f"epoch retenue ({best['epoch']})")
+    ax2.set_xlabel('epoch'), ax2.set_ylim(0, 1), ax2.legend(), ax2.grid(alpha=0.3)
+    ax2.set_title('validation')
+    fig.tight_layout()
+    fig.savefig(os.path.join(out_dir, 'training_curves.png'), dpi=120)
+    plt.close(fig)
+
+    # Évaluation finale sur test avec les poids de l'epoch retenue
+    head.load_state_dict(torch.load(path(config['weights_out'])))
+    test_metrics = evaluate(head, test, criterion)
+    for method in ('BP', 'TP'):
+        plot_confusions(test_metrics, method, os.path.join(out_dir, f'confusion_{method}_test.png'),
+                        f" — jeu de test ({len(test)} images)")
+    summary = {'config': config, 'n_train': len(train), 'n_val': len(val), 'n_test': len(test),
+               'best_epoch': best['epoch'], 'val': best, 'test': test_metrics}
+    with open(os.path.join(out_dir, 'metrics.json'), 'w') as f:
+        json.dump(summary, f, indent=2)
+
+    print(f"\nEpoch retenue : {best['epoch']} (F1 macro TP val = {best['TP_f1_global']:.3f})")
+    print(f"Test ({len(test)} images, paire annotée détectée par Mask R-CNN : {test_metrics['paire_detectee']:.1%})")
+    for method in ('BP', 'TP'):
+        print(f"  {method} : " + "  ".join(
+            f"{s} acc {test_metrics[f'{method}_acc_{s}']:.1%} / F1 {test_metrics[f'{method}_f1_{s}']:.2f}"
+            for s in ('global', 'velo', 'skate')))
+    print(f"Poids de la tête HOI : {config['weights_out']}")
+
+
+if __name__ == "__main__":
+    main()

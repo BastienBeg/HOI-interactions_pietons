@@ -1,317 +1,147 @@
 import torch
 import torch.nn as nn
-from torchvision.models.detection import maskrcnn_resnet50_fpn
-from torchvision.models.detection.roi_heads import RoIHeads
+from torchvision.models.detection import maskrcnn_resnet50_fpn, MaskRCNN_ResNet50_FPN_Weights
 from torchvision.ops import MultiScaleRoIAlign
-from typing import Dict, List, Tuple, Optional
+from typing import Dict, List, Optional
 import hoi_head
-from torchvision.ops import box_iou
+
+# Labels COCO utilisés par torchvision
+PERSON, BICYCLE, SKATEBOARD = 1, 2, 41
+OBJECT_LABELS = (BICYCLE, SKATEBOARD)
+HOI_CLASSES = {0: "not concerned", 1: "using", 2: "passif"}
 
 
 class MaskRCNNWithHOI(nn.Module):
     """
-    Mask R-CNN modifié pour extraire les features RoI nécessaires pour la détection HOI.
-    Classes d'intérêt: person (1), bicycle (2), skateboard (41)
+    Mask R-CNN (gelé, pré-entraîné COCO) + tête HOI entraînable.
+
+    Le forward se fait en deux temps :
+      1. extract_features : détections Mask R-CNN + features RoI (FPN) des personnes et des objets
+      2. tête HOI : classification de chaque paire (personne, objet) en not concerned / using / passif
+
+    L'étape 1 ne dépend pas des poids entraînés : elle peut être pré-calculée une fois
+    (cf. cache_features.py) pour entraîner la tête HOI rapidement, y compris sur CPU.
     """
-    
-    def __init__(self, pretrained=True, num_classes=91):
+
+    def __init__(self, pretrained=True, score_thresh=0.5):
         super().__init__()
-        
-        # Charger le modèle Mask R-CNN pré-entraîné
-        self.maskrcnn = maskrcnn_resnet50_fpn(pretrained=pretrained, num_classes=num_classes)
-        
+
+        weights = MaskRCNN_ResNet50_FPN_Weights.DEFAULT if pretrained else None
+        self.maskrcnn = maskrcnn_resnet50_fpn(weights=weights)
         self.hoi_head = hoi_head.HOIHead()
+        self.score_thresh = score_thresh
 
         # On gèle tous les poids de Mask R-CNN
         for param in self.maskrcnn.parameters():
             param.requires_grad = False
 
-        # Classes d'intérêt pour HOI
-        self.hoi_classes = {1: 'person', 2: 'bicycle', 41: 'skateboard'}
-        
-        # Créer un MultiScaleRoIAlign identique à celui de Mask R-CNN
-        # pour recalculer les features sur nos boxes d'intérêt
+        # Même RoIAlign que la box head de Mask R-CNN, pour recalculer les features
+        # sur les boîtes finales des personnes et des objets
         self.roi_align = MultiScaleRoIAlign(
             featmap_names=['0', '1', '2', '3'],  # Niveaux de la FPN
             output_size=7,
             sampling_ratio=2
         )
-        
-    def forward(self, images: List[torch.Tensor], targets: Optional[List[Dict[str, torch.Tensor]]] = None):
-        """
-        Forward pass qui retourne les détections standard + les features HOI
-        
-        Returns:
-            - detections: résultats standard de Mask R-CNN avec 'hoi_logits' et 'pair_boxe' ajouté
-        """
-        # Préparation des images (comme dans Mask R-CNN standard)
-        original_image_sizes = []
-        for img in images:
-            val = img.shape[-2:]
-            original_image_sizes.append((val[0], val[1]))
-        batch_size = len(images)
 
-        # Transform des images
-        images, targets = self.maskrcnn.transform(images, targets)
-        
-        # Extraction des features du backbone
-        features = self.maskrcnn.backbone(images.tensors)
-        
-        # Génération des propositions RPN
-        proposals, proposal_losses = self.maskrcnn.rpn(images, features, targets)
-        
-        # Détections finales via RoI Head
-        detections, detector_losses = self.maskrcnn.roi_heads(features, proposals, images.image_sizes, targets)
-        
-        # Post-processing standard
-        detections = self.maskrcnn.transform.postprocess(detections, images.image_sizes, original_image_sizes)
-        
-        # Extraction des features HOI
-        hoi_features = self._extract_hoi_features(features, detections, original_image_sizes)
-        
-        detections = self._add_hoi_outputs(detections, hoi_features)
-        
+    def train(self, mode=True):
+        # Mask R-CNN reste toujours en mode eval (gelé), seule la tête HOI change de mode
+        super().train(mode)
+        self.maskrcnn.eval()
+        return self
 
-        return detections
-    
-    def _extract_hoi_features(self, features: Dict[str, torch.Tensor], 
-                            detections: List[Dict[str, torch.Tensor]], 
-                            image_sizes: List[Tuple[int, int]]) -> Dict[str, torch.Tensor]:
+    @torch.no_grad()
+    def extract_features(self, images: List[torch.Tensor], with_masks: bool = True) -> List[Dict[str, torch.Tensor]]:
         """
-        Extrait les features RoI pour les classes d'intérêt (person, bicycle, skateboard)
-        
-        Returns:
-            Dict contenant:
-            - 'person_features': [N_persons, 256, 7, 7]
-            - 'object_features': [N_objects, 256, 7, 7] (bicycle + skateboard)
-            - 'person_boxes': [N_persons, 4]
-            - 'object_boxes': [N_objects, 4]
-            - 'object_labels': [N_objects] (2 pour bicycle, 41 pour skateboard)
-            - 'batch_indices': indices des images pour chaque détection
+        Passe Mask R-CNN sur les images et extrait, pour chaque image :
+            - 'detections' : sortie standard de Mask R-CNN (boîtes en pixels de l'image d'origine)
+            - 'h_feats' [N_h, 256, 7, 7], 'o_feats' [N_o, 256, 7, 7] : features RoI
+            - 'h_boxes' [N_h, 4], 'o_boxes' [N_o, 4] : boîtes normalisées (x1, y1, x2, y2) dans [0, 1]
+            - 'o_labels' [N_o] : 2 (vélo) ou 41 (skateboard)
         """
-        
-        all_person_boxes = []
-        all_object_boxes = []
-        all_object_labels = []
-        all_batch_indices_person = []
-        all_batch_indices_object = []
-        
-        # Parcourir toutes les images du batch
-        for batch_idx, detection in enumerate(detections):
-            boxes = detection['boxes']
-            labels = detection['labels']
-            scores = detection['scores']
-            
-            # Filtrer par score de confiance (optionnel)
-            valid_indices = scores > 0.5
-            boxes = boxes[valid_indices]
-            labels = labels[valid_indices]
-            
-            # Séparer les persons et les objets d'intérêt
-            person_mask = labels == 1  # person
-            object_mask = (labels == 2) | (labels == 41)  # bicycle ou skateboard
-            
-            if person_mask.sum() > 0:
-                person_boxes = boxes[person_mask]
-                # Normaliser les boxes par rapport à la taille de l'image
-                # print(h, w)
-                h, w = image_sizes[batch_idx]
-                person_boxes = person_boxes / torch.tensor([w, h, w, h], device=boxes.device)
-                
-                all_person_boxes.append(person_boxes)
-                all_batch_indices_person.extend([batch_idx] * len(person_boxes))
-            
-            if object_mask.sum() > 0:
-                object_boxes = boxes[object_mask]
-                object_labels = labels[object_mask]
-                # Normaliser les boxes
-                h, w = image_sizes[batch_idx]
-                object_boxes = object_boxes / torch.tensor([w, h, w, h], device=boxes.device)
-                
-                all_object_boxes.append(object_boxes)
-                all_object_labels.append(object_labels)
-                all_batch_indices_object.extend([batch_idx] * len(object_boxes))
-        
-        # Concaténer toutes les boxes
-        if all_person_boxes:
-            if len(all_person_boxes) == 1:
-                all_person_boxes = all_person_boxes[0]
-            else:
-                all_person_boxes = torch.cat(all_person_boxes, dim=0)
-            all_batch_indices_person = torch.tensor(all_batch_indices_person, device=all_person_boxes.device)
-        else:
-            all_person_boxes = torch.empty((0, 4), device=next(iter(features.values())).device)
-            all_batch_indices_person = torch.empty((0,), device=next(iter(features.values())).device, dtype=torch.long)
-        
-        if all_object_boxes:
-            if len(all_object_boxes) == 1:
-                all_object_boxes = all_object_boxes[0]
-                all_object_labels = all_object_labels[0]
-            else:
-                all_object_boxes = torch.cat(all_object_boxes, dim=0)
-                all_object_labels = torch.cat(all_object_labels, dim=0)
-            all_batch_indices_object = torch.tensor(all_batch_indices_object, device=all_object_boxes.device)
-        else:
-            all_object_boxes = torch.empty((0, 4), device=next(iter(features.values())).device)
-            all_object_labels = torch.empty((0,), device=next(iter(features.values())).device, dtype=torch.long)
-            all_batch_indices_object = torch.empty((0,), device=next(iter(features.values())).device, dtype=torch.long)
-        
-        # Extraire les features RoI avec MultiScaleRoIAlign
-        person_features = self._extract_roi_features(features, all_person_boxes, all_batch_indices_person, image_sizes)
-        object_features = self._extract_roi_features(features, all_object_boxes, all_batch_indices_object, image_sizes)
-        
-        return {
-            'person_features': person_features,
-            'object_features': object_features,
-            'person_boxes': all_person_boxes,
-            'object_boxes': all_object_boxes,
-            'object_labels': all_object_labels,
-            'person_batch_indices': all_batch_indices_person,
-            'object_batch_indices': all_batch_indices_object
-        }
-    
-    def _extract_roi_features(self, features: Dict[str, torch.Tensor], 
-                            boxes: torch.Tensor, 
-                            batch_indices: torch.Tensor,
-                            image_sizes: List[Tuple[int, int]]) -> torch.Tensor:
-        """
-        Extrait les features RoI pour les boxes données
-        
-        Args:
-            features: Features de la FPN
-            boxes: [N, 4] boxes normalisées
-            batch_indices: [N] indices des images pour chaque box
-            image_sizes: tailles des images
-            
-        Returns:
-            roi_features: [N, 256, 7, 7]
-        """
-        if len(boxes) == 0:
-            return torch.empty((0, 256, 7, 7), device=next(iter(features.values())).device)
-        
-        # Préparer les boxes pour RoIAlign (format: [batch_idx, x1, y1, x2, y2])
-        roi_boxes = []
-        for i, box in enumerate(boxes):
-            batch_idx = batch_indices[i].item()
-            h, w = image_sizes[batch_idx]
-            # Dénormaliser les coordonnées
-            x1, y1, x2, y2 = box * torch.tensor([w, h, w, h], device=box.device)
-            roi_boxes.append([x1.item(), y1.item(), x2.item(), y2.item()])
-        
-        roi_boxes = torch.tensor(roi_boxes, device=boxes.device) 
-        
-        # Appliquer RoIAlign
-        # print(roi_boxes)
-        roi_features = self.roi_align(features, [roi_boxes], image_sizes)
-        
-        return roi_features
+        original_sizes = [tuple(img.shape[-2:]) for img in images]
 
-    # avoir les feautures HOI pour chaque image
-    def _get_feateures_per_img(self, hoi_features: Dict[str, torch.Tensor], 
-                            batch_idx: int) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor] | None:
-        """
-        Retourne les features HOI pour une image donnée
-        
-        Args:
-            hoi_features: dict de _extract_hoi_features
-            batch_idx: indice de l'image dans le batch
-            
-        Returns:
-            h_feats: [N_h, 256, 7, 7]
-            o_feats: [N_o, 256, 7, 7]
-            h_boxes: [N_h, 4]
-            o_boxes: [N_o, 4]
-        """
-        person_mask = hoi_features['person_batch_indices'] == batch_idx
-        object_mask = hoi_features['object_batch_indices'] == batch_idx
-        
-        h_feats = hoi_features['person_features'][person_mask]
-        o_feats = hoi_features['object_features'][object_mask]
-        h_boxes = hoi_features['person_boxes'][person_mask]
-        o_boxes = hoi_features['object_boxes'][object_mask]
-        
-        return h_feats, o_feats, h_boxes, o_boxes
+        image_list, _ = self.maskrcnn.transform(images)
+        features = self.maskrcnn.backbone(image_list.tensors)
+        proposals, _ = self.maskrcnn.rpn(image_list, features)
 
-    # Ajout des outputs HOI dans les détections
-    def _add_hoi_outputs(self, detections: List[Dict[str, torch.Tensor]], 
-                        hoi_features: Dict[str, torch.Tensor]) -> List[Dict[str, torch.Tensor]]:
-        """
-        Ajoute les logits HOI et les boxes des paires dans les détections
-        
-        Args:
-            detections: liste de détections de Mask R-CNN
-            hoi_features: dict de _extract_hoi_features
-            
-        Returns:
-            detections avec 'hoi_logits', 'pair_boxes' et 'objet_class' ajoutés
-        """
-        for batch_idx, detection in enumerate(detections):
-            h_feats, o_feats, h_boxes, o_boxes = self._get_feateures_per_img(hoi_features, batch_idx)
-            
-            if h_feats.numel() == 0 or o_feats.numel() == 0:
-                detection['hoi_logits'] = None  # torch.empty((0, 3), device=h_feats.device)
-                detection['pair_boxes'] = None  # torch.empty((0, 8), device=h_feats.device)
-                continue
-            
-            # Créer les paires pour la tête HOI
-            hoi_logits, hoi_pair_boxes = self.hoi_head(h_feats, o_feats, h_boxes, o_boxes)
+        # Les masques ne servent qu'à l'affichage : on peut sauter la mask head (gain de temps)
+        roi_heads = self.maskrcnn.roi_heads
+        mask_pool = roi_heads.mask_roi_pool
+        if not with_masks:
+            roi_heads.mask_roi_pool = None
+        try:
+            detections, _ = roi_heads(features, proposals, image_list.image_sizes)
+        finally:
+            roi_heads.mask_roi_pool = mask_pool
 
-            # On remplace les logits HOI par les propss HOI
-            # applique softmax sur les logits de dim [n,3]
-            hoi_probs = torch.nn.functional.softmax(hoi_logits, dim=1)
-            # on arrondie les probabilités à 2 décimales
-            hoi_probs = torch.round(hoi_probs * 1000) / 1000
-            # Ajouter la classe de l'objet principal (bicycle ou skateboard)
-            main_object_class = self._get_main_object_class(hoi_probs, hoi_pair_boxes, detection)
+        # Sélection des personnes et des objets d'intérêt (boîtes dans le repère de l'image redimensionnée)
+        h_boxes, o_boxes, o_labels = [], [], []
+        for det in detections:
+            keep = det['scores'] > self.score_thresh
+            boxes, labels = det['boxes'][keep], det['labels'][keep]
+            is_person = labels == PERSON
+            is_object = (labels == BICYCLE) | (labels == SKATEBOARD)
+            h_boxes.append(boxes[is_person])
+            o_boxes.append(boxes[is_object])
+            o_labels.append(labels[is_object])
 
-            detection['object_class'] = main_object_class
-            detection['hoi_logits'] = hoi_logits
-            detection['hoi_probs'] = hoi_probs
-            detection['pair_boxes'] = hoi_pair_boxes
-        
-        return detections
+        # RoIAlign : une liste de boîtes par image, dans le même repère que les features
+        h_feats = self.roi_align(features, h_boxes, image_list.image_sizes).split([len(b) for b in h_boxes])
+        o_feats = self.roi_align(features, o_boxes, image_list.image_sizes).split([len(b) for b in o_boxes])
 
-    # retrouver la classe de la paire HOI principale
-    def _get_main_object_class(self, hoi_probs: torch.Tensor, paire_boxes, detections) -> torch.Tensor:
+        detections = self.maskrcnn.transform.postprocess(detections, image_list.image_sizes, original_sizes)
+
+        results = []
+        for i, (h, w) in enumerate(image_list.image_sizes):
+            scale = torch.tensor([w, h, w, h], dtype=torch.float32, device=h_boxes[i].device)
+            results.append({
+                'detections': detections[i],
+                'h_feats': h_feats[i],
+                'o_feats': o_feats[i],
+                'h_boxes': h_boxes[i] / scale,
+                'o_boxes': o_boxes[i] / scale,
+                'o_labels': o_labels[i],
+            })
+        return results
+
+    def predict_pairs(self, h_feats, o_feats, h_boxes, o_boxes, o_labels) -> Optional[Dict[str, torch.Tensor]]:
         """
-        Retrouve la classe de l'objet (vélo (2) ou skate(41)) pour la paire HOI principale.
-        Cette fonction est utilisée pour le post-traitement des détections HOI.
-        
-        Args:
-            hoi_logits: [N_paires, 3] logits HOI
-            paire_boxes: [N_paires, 8] boxes des paires (hx1, hy1, hx2, hy2, ox1, oy1, ox2, oy2)
-            detections: liste de détections de Mask R-CNN
-            
-        Returns:
-            Tensor de la classe de la paire principale (2 pour vélo, 41 pour skate)
+        Applique la tête HOI sur toutes les paires (personne, objet) d'une image.
+        Renvoie None s'il n'y a aucune personne ou aucun objet.
         """
-        if hoi_probs is None or paire_boxes is None:
-            return torch.empty((0,), device=hoi_probs.device, dtype=torch.long)
-        
-
-        # Trouver l'indice de la paire avec le score HOI le plus élevé
+        if len(h_feats) == 0 or len(o_feats) == 0:
+            return None
+        hoi_logits, pair_boxes = self.hoi_head(h_feats.float(), o_feats.float(), h_boxes, o_boxes)
+        hoi_probs = torch.softmax(hoi_logits, dim=1)
+        # Les paires sont ordonnées personne par personne : paire k = (k // N_o, k % N_o)
+        pair_object_labels = o_labels.repeat(len(h_feats))
+        # Paire principale : celle qui a la plus forte probabilité "using" ou "passif"
         main_idx = hoi_probs[:, 1:].max(dim=1).values.argmax()
-        
-        # Récupérer les boxes de la paire principale
-        main_pair_box = paire_boxes[main_idx]
+        return {
+            'hoi_logits': hoi_logits,
+            'hoi_probs': hoi_probs,
+            'pair_boxes': pair_boxes,
+            'pair_object_labels': pair_object_labels,
+            'main_pair_idx': main_idx,
+            'object_class': pair_object_labels[main_idx],
+        }
 
-        # Trouver la box de l'objet dans les détections
-        bike_boxes = detections['boxes'][detections['labels'] == 2]
-        skate_boxes = detections['boxes'][detections['labels'] == 41]
-        if bike_boxes.numel() == 0 and skate_boxes.numel() == 0:
-            return torch.empty((0,), device=hoi_probs.device)
-        
-        # Calculer l'IoU entre la box de l'objet de la paire et les boxes des objets détectés
-        bike_iou = box_iou(bike_boxes, main_pair_box[4:8].unsqueeze(0)).squeeze(1)
-        skate_iou = box_iou(skate_boxes, main_pair_box[4:8].unsqueeze(0)).squeeze(1)
-        # Trouver la classe de l'objet avec le score IoU le plus élevé
-        if bike_iou.numel() == 0:
-            return torch.tensor(41, device=hoi_probs.device)
-        elif skate_iou.numel() == 0:
-            return torch.tensor(2, device=hoi_probs.device)
-        elif bike_iou.max() > skate_iou.max():
-            return torch.tensor(2, device=hoi_probs.device)
-        elif bike_iou.max() <= skate_iou.max():
-            return torch.tensor(2, device=hoi_probs.device)
-        else:
-            return torch.tensor(0, device=hoi_probs.device)
+    def forward(self, images: List[torch.Tensor]) -> List[Dict[str, torch.Tensor]]:
+        """
+        Renvoie, pour chaque image, les détections de Mask R-CNN complétées par :
+        'hoi_logits' [N_paires, 3], 'hoi_probs' [N_paires, 3], 'pair_boxes' [N_paires, 8] (normalisées),
+        'pair_object_labels' [N_paires], 'main_pair_idx', 'object_class'.
+        Si l'image ne contient pas au moins une personne et un objet, 'hoi_logits' vaut None.
+        """
+        outputs = []
+        for feats in self.extract_features(images):
+            detection = feats['detections']
+            hoi = self.predict_pairs(feats['h_feats'], feats['o_feats'],
+                                     feats['h_boxes'], feats['o_boxes'], feats['o_labels'])
+            if hoi is None:
+                detection['hoi_logits'] = None
+                detection['pair_boxes'] = None
+            else:
+                detection.update(hoi)
+            outputs.append(detection)
+        return outputs

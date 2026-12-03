@@ -132,45 +132,37 @@ def fix_coco_url(data: dict):
     '''
     return fixed_dataset
 
-def download_raw_images(data: dict):
+def download_raw_images(data: dict, root_dir: str = "data", max_workers: int = 10):
     """
-    Télécharge les images du dataset depuis le fichier dataset.json.
-    Stocke les images dans raw_images.
+    Télécharge les images du dataset depuis les url COCO du fichier dataset.json.
+    Les images sont stockées dans root_dir/<chemin_image> (par défaut data/raw_images/).
+    Les images déjà présentes ne sont pas retéléchargées.
     """
+    os.makedirs(os.path.join(root_dir, "raw_images"), exist_ok=True)
 
-    os.makedirs("raw_images", exist_ok=True)
-
-    session = FuturesSession(max_workers=10)
+    session = FuturesSession(max_workers=max_workers)
 
     futures = {}
     for img in data:
-        if not os.path.exists(data[img]["chemin_image"]):
-            url = data[img]["url_coco"]
-            futures[img] = session.get(url)
+        if not os.path.exists(os.path.join(root_dir, data[img]["chemin_image"])):
+            futures[img] = session.get(data[img]["url_coco"], timeout=30)
 
     # Maintenant, on attend les réponses
+    echecs = []
     for img, future in tqdm.tqdm(futures.items(), desc="Téléchargement des images"):
-        response = future.result()
-        filename = data[img]["chemin_image"]
-        img_data = response.content
-        with open(filename, 'wb') as f:
-            f.write(img_data)
+        try:
+            response = future.result()
+            response.raise_for_status()
+        except Exception:
+            echecs.append(img)
+            continue
+        with open(os.path.join(root_dir, data[img]["chemin_image"]), 'wb') as f:
+            f.write(response.content)
 
-    """
-    os.makedirs("raw_images", exist_ok=True)
-    for image in tqdm.tqdm(data, desc="Téléchargement des images"):
-        img_from_json = data[image]
-        if not os.path.exists(img_from_json["chemin_image"]):
-            try:
-                response = requests.get(img_from_json["url_coco"])
-            except requests.exceptions.RequestException as e:
-                raise(e)
-            img_data = response.content
-            with open(img_from_json["chemin_image"], 'wb') as img:
-                img.write(img_data)
-    
-    print("Téléchargement terminé")
-    """
+    print(f"{len(futures) - len(echecs)} images téléchargées, {len(data) - len(futures)} déjà présentes")
+    if echecs:
+        print(f"{len(echecs)} échecs (relancer le script pour réessayer) : {echecs[:10]}")
+    return echecs
 
 def prepare_json(data):
     """

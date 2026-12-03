@@ -1,0 +1,1 @@
+{"seed": 0, "num_epochs": 40, "output_dir": "mask-r-cnn/results/seeds/s0", "weights_out": "mask-r-cnn/results/seeds/s0/hoi_head.pth"}

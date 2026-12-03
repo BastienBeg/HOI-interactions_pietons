@@ -1,6 +1,5 @@
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 class HOIHead(nn.Module):
     def __init__(self, geom_dim=14, hidden_dim=128, out_classes=3):
@@ -93,13 +92,13 @@ class HOIHead(nn.Module):
         """
         N_h, N_o = h_feats.shape[0], o_feats.shape[0]
 
-        # Réduction CNN → [N_h, 32] et [N_o, 32]
-        h_emb = self.human_cnn(h_feats).squeeze(-1).squeeze(-1)  # [N_h, 32]
-        o_emb = self.object_cnn(o_feats).squeeze(-1).squeeze(-1)  # [N_o, 32]
+        # Réduction CNN → [N_h, 392] et [N_o, 392]
+        h_emb = self.human_cnn(h_feats)  # [N_h, 392]
+        o_emb = self.object_cnn(o_feats)  # [N_o, 392]
 
         # Produit cartésien des embeddings : N_paires = N_h * N_o
-        h_emb_exp = h_emb.unsqueeze(1).expand(-1, N_o, -1)  # [N_h, N_o, 32]
-        o_emb_exp = o_emb.unsqueeze(0).expand(N_h, -1, -1)  # [N_h, N_o, 32]
+        h_emb_exp = h_emb.unsqueeze(1).expand(-1, N_o, -1)  # [N_h, N_o, 392]
+        o_emb_exp = o_emb.unsqueeze(0).expand(N_h, -1, -1)  # [N_h, N_o, 392]
         h_emb_flat = h_emb_exp.reshape(-1, 392)
         o_emb_flat = o_emb_exp.reshape(-1, 392)
 
@@ -116,7 +115,7 @@ class HOIHead(nn.Module):
         # Calcul des features géométriques pour chaque paire
         geom_feats = self.compute_pair_geometry(h_boxes, o_boxes)  # [N_h * N_o, geom_dim]
 
-        # Concaténer tout : [N_paires, 32 + 32 + geom_dim]
+        # Concaténer tout : [N_paires, 392 + 392 + geom_dim] = [N_paires, 798]
         pair_features = torch.cat([h_emb_flat, o_emb_flat, geom_feats], dim=1)
 
         return self.classifier(pair_features), pair_boxes  # ([N_paires, 3], [N_paires, 8])
