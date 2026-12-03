@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 from torchvision.models.detection import maskrcnn_resnet50_fpn, MaskRCNN_ResNet50_FPN_Weights
-from torchvision.ops import MultiScaleRoIAlign
+from torchvision.ops import MultiScaleRoIAlign, roi_align
 from typing import Dict, List, Optional
 import hoi_head
 
@@ -9,6 +9,32 @@ import hoi_head
 PERSON, BICYCLE, SKATEBOARD = 1, 2, 41
 OBJECT_LABELS = (BICYCLE, SKATEBOARD)
 HOI_CLASSES = {0: "not concerned", 1: "using", 2: "passif"}
+
+
+def union_of_pairs(h_boxes, o_boxes):
+    """Boîte englobante de chaque paire (personne, objet), dans l'ordre k = (k // N_o, k % N_o)."""
+    h = h_boxes.repeat_interleave(len(o_boxes), dim=0)
+    o = o_boxes.repeat(len(h_boxes), 1)
+    return torch.cat([torch.minimum(h[:, :2], o[:, :2]), torch.maximum(h[:, 2:], o[:, 2:])], dim=1)
+
+
+def pair_mask_maps(masks, h_idx, o_idx, boxes, size=32):
+    """
+    Masques (probabilités 0-1) de la personne et de l'objet de chaque paire, rééchantillonnés dans la boîte
+    d'union de la paire : [N_paires, 2, size, size]. Donne la disposition spatiale fine (pieds sur la planche,
+    jambes de part et d'autre du cadre...) que les boîtes seules ne voient pas.
+    """
+    n_pairs = len(h_idx) * len(o_idx)
+    if n_pairs == 0:
+        return torch.zeros(0, 2, size, size)
+    union = union_of_pairs(boxes[h_idx], boxes[o_idx])
+    hi = h_idx.repeat_interleave(len(o_idx))
+    oi = o_idx.repeat(len(h_idx))
+    out = []
+    for idx in (hi, oi):
+        rois = torch.cat([idx.unsqueeze(1).float(), union], dim=1)  # (indice du masque, x1, y1, x2, y2)
+        out.append(roi_align(masks, rois, output_size=size, sampling_ratio=2, aligned=True))
+    return torch.cat(out, dim=1)
 
 
 class MaskRCNNWithHOI(nn.Module):
@@ -50,7 +76,8 @@ class MaskRCNNWithHOI(nn.Module):
         return self
 
     @torch.no_grad()
-    def extract_features(self, images: List[torch.Tensor], with_masks: bool = True) -> List[Dict[str, torch.Tensor]]:
+    def extract_features(self, images: List[torch.Tensor], with_masks: bool = True,
+                         pair_extras: bool = False) -> List[Dict[str, torch.Tensor]]:
         """
         Passe Mask R-CNN sur les images et extrait, pour chaque image :
             - 'detections' : sortie standard de Mask R-CNN (boîtes en pixels de l'image d'origine)
@@ -58,7 +85,11 @@ class MaskRCNNWithHOI(nn.Module):
             - 'h_boxes' [N_h, 4], 'o_boxes' [N_o, 4] : boîtes normalisées (x1, y1, x2, y2) dans [0, 1]
             - 'o_labels' [N_o] : 2 (vélo) ou 41 (skateboard)
             - 'h_det_idx' [N_h], 'o_det_idx' [N_o] : indices correspondants dans 'detections'
+        Avec pair_extras=True (impose with_masks), pour chaque paire k = (k // N_o, k % N_o) :
+            - 'union_feats' [N_h * N_o, 256, 7, 7] : features RoI de la boîte englobant la personne et l'objet
+            - 'pair_masks' [N_h * N_o, 2, 32, 32] : masques de la personne et de l'objet dans cette boîte
         """
+        with_masks = with_masks or pair_extras
         original_sizes = [tuple(img.shape[-2:]) for img in images]
 
         image_list, _ = self.maskrcnn.transform(images)
@@ -92,6 +123,11 @@ class MaskRCNNWithHOI(nn.Module):
         h_feats = self.roi_align(features, h_boxes, image_list.image_sizes).split([len(b) for b in h_boxes])
         o_feats = self.roi_align(features, o_boxes, image_list.image_sizes).split([len(b) for b in o_boxes])
 
+        if pair_extras:
+            union_boxes = [union_of_pairs(h, o) for h, o in zip(h_boxes, o_boxes)]
+            union_feats = self.roi_align(features, union_boxes, image_list.image_sizes).split(
+                [len(b) for b in union_boxes])
+
         detections = self.maskrcnn.transform.postprocess(detections, image_list.image_sizes, original_sizes)
 
         results = []
@@ -107,6 +143,10 @@ class MaskRCNNWithHOI(nn.Module):
                 'h_det_idx': h_idx[i],
                 'o_det_idx': o_idx[i],
             })
+            if pair_extras:
+                results[-1]['union_feats'] = union_feats[i]
+                results[-1]['pair_masks'] = pair_mask_maps(detections[i]['masks'], h_idx[i], o_idx[i],
+                                                           detections[i]['boxes'])
         return results
 
     def predict_pairs(self, h_feats, o_feats, h_boxes, o_boxes, o_labels) -> Optional[Dict[str, torch.Tensor]]:

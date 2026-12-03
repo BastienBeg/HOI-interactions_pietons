@@ -48,7 +48,13 @@ DEFAULT_CONFIG = {
     "label_smoothing": 0.0,
     "box_jitter": 0.0,       # bruit gaussien sur les boîtes (écart-type relatif à la taille de la boîte)
     "flip_prob": 0.0,        # probabilité de flip horizontal (features RoI retournées + boîtes en miroir)
+    # Informations supplémentaires (expériences A3, cache de cache_extra.py), désactivées par défaut
+    "extra_cache": "data/cache/features_extra.pt",
+    "use_union": False,      # features RoI de la boîte d'union de la paire
+    "use_masks": False,      # masques personne / objet dans la boîte d'union
+    "use_pose": False,       # keypoints de Keypoint R-CNN
 }
+EXTRA_KEYS = ('union_feats', 'pair_masks', 'kp', 'kp_found')
 OBJECT_NAMES = {2: "velo", 41: "skate"}
 
 
@@ -58,6 +64,25 @@ def pair_boxes_of(rec):
     """Boîtes des paires dans le même ordre que HOIHead : paire k = (personne k // N_o, objet k % N_o)."""
     n_h, n_o = len(rec['h_boxes']), len(rec['o_boxes'])
     return torch.cat([rec['h_boxes'].repeat_interleave(n_o, dim=0), rec['o_boxes'].repeat(n_h, 1)], dim=1)
+
+
+def uses_extra(config):
+    return config['use_union'] or config['use_masks'] or config['use_pose']
+
+
+def load_records(config):
+    """Charge le cache (et le cache complémentaire si une branche A3 est activée), puis prepare()."""
+    records = torch.load(os.path.join(REPO_ROOT, config['cache_file']))['records']
+    if uses_extra(config):
+        extra = torch.load(os.path.join(REPO_ROOT, config['extra_cache']))['records']
+        assert [r['image_id'] for r in records] == [e['image_id'] for e in extra]
+        records = [{**r, **{k: e[k] for k in EXTRA_KEYS}} for r, e in zip(records, extra)]
+    return prepare(records)
+
+
+def make_head(config):
+    return HOIHead(dropout=config['dropout'], use_union=config['use_union'], use_masks=config['use_masks'],
+                   use_pose=config['use_pose'])
 
 
 def prepare(records):
@@ -87,6 +112,20 @@ def stratified_split(records, ratios, seed):
     return [[records[i] for i in s] for s in splits]
 
 
+def stratified_folds(records, k, seed):
+    groups = defaultdict(list)
+    for i, rec in enumerate(records):
+        groups[(rec['object_type'], rec['hoi_label'])].append(i)
+    rng = random.Random(seed)
+    folds = [[] for _ in range(k)]
+    for key in sorted(groups):
+        idx = groups[key]
+        rng.shuffle(idx)
+        for j, i in enumerate(idx):
+            folds[j % k].append(i)
+    return folds
+
+
 def targets_of(rec):
     """Cible de chaque paire : label annoté pour la paire retrouvée, 0 (not concerned) pour les autres."""
     labels = torch.zeros(len(rec['h_boxes']) * len(rec['o_boxes']), dtype=torch.long)
@@ -105,6 +144,8 @@ def augment(rec, config):
     """
     if config['flip_prob'] == 0 and config['box_jitter'] == 0:
         return rec
+    if config['flip_prob'] > 0 and uses_extra(config):
+        raise ValueError("flip_prob n'est pas implémenté avec les branches A3")
     rec = dict(rec)
     h_boxes, o_boxes = rec['h_boxes'].clone(), rec['o_boxes'].clone()
     if random.random() < config['flip_prob']:
@@ -121,7 +162,8 @@ def augment(rec, config):
 
 
 def head_forward(head, rec):
-    logits, _ = head(rec['h_feats'].float(), rec['o_feats'].float(), rec['h_boxes'], rec['o_boxes'])
+    extra = {k: (rec[k].float() if rec[k].is_floating_point() else rec[k]) for k in EXTRA_KEYS if k in rec}
+    logits, _ = head(rec['h_feats'].float(), rec['o_feats'].float(), rec['h_boxes'], rec['o_boxes'], extra)
     return logits
 
 
@@ -136,6 +178,12 @@ def evaluate(head, records, criterion=None):
         using/passif) ; la prédiction n'est correcte que si c'est la paire annotée et que la classe est juste.
     Si Mask R-CNN n'a pas détecté la paire annotée, la prédiction vaut 0 (not concerned) : c'est une erreur.
     """
+    return metrics_from(predict_records(head, records, criterion))
+
+
+@torch.no_grad()
+def predict_records(head, records, criterion=None):
+    """Prédictions BP et TP de chaque image (cf. evaluate), et loss moyenne si criterion est donné."""
     head.eval()
     y_true, pred_bp, pred_tp, obj = [], [], [], []
     losses = []
@@ -154,11 +202,18 @@ def evaluate(head, records, criterion=None):
         pred_bp.append(probs[rec['gt_idx']].argmax().item() if rec['gt_idx'] != -1 else 0)
         pred_tp.append(probs[main_idx].argmax().item() if main_idx == rec['gt_idx'] else 0)
 
-    y_true, obj = np.array(y_true), np.array(obj)
-    out = {'n_images': len(records),
-           'paire_detectee': float(np.mean([r['gt_idx'] != -1 for r in records]))}
-    if losses:
-        out['loss'] = float(np.mean(losses))
+    return {'image_id': [r['image_id'] for r in records], 'y_true': y_true, 'obj': obj,
+            'pred_bp': pred_bp, 'pred_tp': pred_tp, 'found': [r['gt_idx'] != -1 for r in records],
+            'losses': losses}
+
+
+def metrics_from(p):
+    """Métriques BP / TP à partir des prédictions de predict_records (éventuellement concaténées)."""
+    y_true, obj = np.array(p['y_true']), np.array(p['obj'])
+    pred_bp, pred_tp = p['pred_bp'], p['pred_tp']
+    out = {'n_images': len(y_true), 'paire_detectee': float(np.mean(p['found']))}
+    if p['losses']:
+        out['loss'] = float(np.mean(p['losses']))
     for name, pred in (('BP', np.array(pred_bp)), ('TP', np.array(pred_tp))):
         for subset, mask in (('global', np.ones_like(obj, dtype=bool)), ('velo', obj == 2), ('skate', obj == 41)):
             out[f'{name}_acc_{subset}'] = float((pred[mask] == y_true[mask]).mean())
@@ -196,7 +251,7 @@ def fit(train, val, config, verbose=True):
     Entraîne une tête HOI sur `train` et garde les poids de l'epoch au meilleur F1 macro TP sur `val`.
     Renvoie (tête avec les meilleurs poids, métriques val de la meilleure epoch, historique par epoch).
     """
-    head = HOIHead(dropout=config['dropout'])
+    head = make_head(config)
     if config['weight_decay'] > 0:
         optimizer = torch.optim.AdamW(head.parameters(), lr=config['learning_rate'], weight_decay=config['weight_decay'])
     else:
@@ -256,7 +311,7 @@ def main():
     random.seed(config['seed'])
     torch.manual_seed(config['seed'])
 
-    records = prepare(torch.load(path(config['cache_file']))['records'])
+    records = load_records(config)
     train, val, test = stratified_split(records, config['split'], config['seed'])
     print(f"split : {len(train)} train / {len(val)} val / {len(test)} test")
 

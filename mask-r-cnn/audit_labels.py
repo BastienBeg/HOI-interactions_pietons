@@ -20,7 +20,6 @@ import json
 import os
 import random
 import sys
-from collections import defaultdict
 
 import pandas as pd
 import torch
@@ -28,24 +27,11 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from inference import _font  # noqa: E402
-from train_head import DEFAULT_CONFIG, REPO_ROOT, fit, head_forward, prepare, stratified_split  # noqa: E402
+from train_head import (DEFAULT_CONFIG, REPO_ROOT, fit, head_forward, prepare, stratified_folds,  # noqa: E402
+                        stratified_split)
 
 LABELS = {1: "using", 2: "passif"}
 OBJECTS = {2: "velo", 41: "skate"}
-
-
-def stratified_folds(records, k, seed):
-    groups = defaultdict(list)
-    for i, rec in enumerate(records):
-        groups[(rec['object_type'], rec['hoi_label'])].append(i)
-    rng = random.Random(seed)
-    folds = [[] for _ in range(k)]
-    for key in sorted(groups):
-        idx = groups[key]
-        rng.shuffle(idx)
-        for j, i in enumerate(idx):
-            folds[j % k].append(i)
-    return folds
 
 
 def contact_sheet(rows, data, root_dir, path, title):

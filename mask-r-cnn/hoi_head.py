@@ -1,9 +1,35 @@
 import torch
 import torch.nn as nn
 
+POSE_DIM = 17 * 5 + 1
+
+
+def pose_features(kp, kp_found, h_boxes, o_boxes):
+    """
+    Features de pose de chaque paire k = (k // N_o, k % N_o), à partir des keypoints de la personne
+    (kp [N_h, 17, 3] : x, y normalisés dans l'image, score) : coordonnées relatives à la boîte de la personne,
+    coordonnées relatives à la boîte de l'objet (où sont les pieds, le bassin, les mains par rapport au vélo ?),
+    confiance de chaque keypoint, et un indicateur « keypoints trouvés ». [N_paires, 86]
+    """
+    n_o = len(o_boxes)
+    kp = kp.repeat_interleave(n_o, dim=0)                      # [P, 17, 3]
+    found = kp_found.float().repeat_interleave(n_o).unsqueeze(1)
+    h = h_boxes.repeat_interleave(n_o, dim=0).unsqueeze(1)    # [P, 1, 4]
+    o = o_boxes.repeat(len(kp_found), 1).unsqueeze(1)
+
+    def rel(b):
+        wh = (b[..., 2:] - b[..., :2]).clamp(min=1e-3)
+        return ((kp[..., :2] - b[..., :2]) / wh).clamp(-3, 3)
+
+    conf = torch.sigmoid(kp[..., 2:])
+    feats = torch.cat([rel(h) * conf, rel(o) * conf, conf], dim=2) * found.unsqueeze(2)
+    return torch.cat([feats.flatten(1), found], dim=1)
+
 class HOIHead(nn.Module):
-    def __init__(self, geom_dim=14, hidden_dim=128, out_classes=3, dropout=0.0):
+    def __init__(self, geom_dim=14, hidden_dim=128, out_classes=3, dropout=0.0,
+                 use_union=False, use_masks=False, use_pose=False):
         super().__init__()
+        self.use_union, self.use_masks, self.use_pose = use_union, use_masks, use_pose
 
         # Réduction CNN pour les features humains
         self.human_cnn = nn.Sequential(
@@ -27,8 +53,31 @@ class HOIHead(nn.Module):
             nn.Flatten() # [8 * 49 = 392]
         )
 
+        # Branches optionnelles (expériences A3), absentes par défaut : sans elles, mêmes poids qu'avant
+        in_dim = 392 + 392 + geom_dim
+        if use_union:
+            # features RoI de la boîte englobant la paire : le contexte entre la personne et l'objet
+            self.union_cnn = nn.Sequential(
+                nn.Conv2d(256, 128, kernel_size=3, padding=1), nn.ReLU(),
+                nn.Conv2d(128, 32, kernel_size=3, padding=1), nn.ReLU(),
+                nn.Conv2d(32, 8, kernel_size=3, padding=1), nn.ReLU(),
+                nn.Flatten())  # [392]
+            in_dim += 392
+        if use_masks:
+            # masques personne / objet dans la boîte d'union [2, 32, 32] : disposition spatiale fine
+            self.mask_cnn = nn.Sequential(
+                nn.Conv2d(2, 16, kernel_size=5, padding=2), nn.ReLU(), nn.MaxPool2d(2),   # 16x16
+                nn.Conv2d(16, 32, kernel_size=5, padding=2), nn.ReLU(), nn.MaxPool2d(2),  # 8x8
+                nn.Conv2d(32, 8, kernel_size=3, padding=1), nn.ReLU(),
+                nn.Flatten())  # [8 * 64 = 512]
+            in_dim += 512
+        if use_pose:
+            # 17 keypoints : position relative à la personne et à l'objet, confiance ; + indicateur de présence
+            self.pose_mlp = nn.Sequential(nn.Linear(POSE_DIM, 64), nn.ReLU())
+            in_dim += 64
+
         # Classifieur (dropout optionnel avant chaque couche dense)
-        layers = [nn.Linear(392 + 392 + geom_dim, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, out_classes)]
+        layers = [nn.Linear(in_dim, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, out_classes)]
         if dropout > 0:
             layers = [nn.Dropout(dropout), layers[0], layers[1], nn.Dropout(dropout), layers[2]]
         self.classifier = nn.Sequential(*layers)
@@ -77,13 +126,16 @@ class HOIHead(nn.Module):
 
         return torch.cat([wh, wo, ch, co, delta_c, dist_centers, wh_ratio, iou.unsqueeze(1)], dim=1) # [N_paires, 14]
 
-    def forward(self, h_feats, o_feats, h_boxes, o_boxes):
+    def forward(self, h_feats, o_feats, h_boxes, o_boxes, extra=None):
         """
         Inputs :
         - h_feats : [N_h, 256, 7, 7]
         - o_feats : [N_o, 256, 7, 7]
         - h_boxes : [N_h, 4] (x1, y1, x2, y2) normalisées
         - o_boxes : [N_o, 4]
+        - extra : dict, seulement pour les branches optionnelles (cf. cache_extra.py) :
+          'union_feats' [N_h * N_o, 256, 7, 7], 'pair_masks' [N_h * N_o, 2, 32, 32],
+          'kp' [N_h, 17, 3], 'kp_found' [N_h]
 
         Output :
         - logits : [N_h * N_o, 3] scores HOI
@@ -115,7 +167,14 @@ class HOIHead(nn.Module):
         geom_feats = self.compute_pair_geometry(h_boxes, o_boxes)  # [N_h * N_o, geom_dim]
 
         # Concaténer tout : [N_paires, 392 + 392 + geom_dim] = [N_paires, 798]
-        pair_features = torch.cat([h_emb_flat, o_emb_flat, geom_feats], dim=1)
+        parts = [h_emb_flat, o_emb_flat, geom_feats]
+        if self.use_union:
+            parts.append(self.union_cnn(extra['union_feats']))
+        if self.use_masks:
+            parts.append(self.mask_cnn(extra['pair_masks']))
+        if self.use_pose:
+            parts.append(self.pose_mlp(pose_features(extra['kp'], extra['kp_found'], h_boxes, o_boxes)))
+        pair_features = torch.cat(parts, dim=1)
 
         return self.classifier(pair_features), pair_boxes  # ([N_paires, 3], [N_paires, 8])
 
