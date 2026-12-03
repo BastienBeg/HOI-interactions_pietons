@@ -10,6 +10,7 @@ Usage (depuis la racine du repo) :
     python mask-r-cnn/train_head.py --config mask-r-cnn/configs/baseline.json
 """
 import argparse
+import copy
 import json
 import os
 import random
@@ -159,32 +160,17 @@ def plot_confusions(metrics, method, path, title_suffix=""):
 
 # ----------------------------------------------------------------------------- entraînement
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--config", help="fichier JSON qui surcharge DEFAULT_CONFIG")
-    args = parser.parse_args()
-
-    config = dict(DEFAULT_CONFIG)
-    if args.config:
-        with open(args.config) as f:
-            config.update(json.load(f))
-    path = lambda p: os.path.join(REPO_ROOT, p)  # noqa: E731
-    os.makedirs(path(config['output_dir']), exist_ok=True)
-    os.makedirs(os.path.dirname(path(config['weights_out'])), exist_ok=True)
-
-    random.seed(config['seed'])
-    torch.manual_seed(config['seed'])
-
-    records = prepare(torch.load(path(config['cache_file']))['records'])
-    train, val, test = stratified_split(records, config['split'], config['seed'])
-    print(f"split : {len(train)} train / {len(val)} val / {len(test)} test")
-
+def fit(train, val, config, verbose=True):
+    """
+    Entraîne une tête HOI sur `train` et garde les poids de l'epoch au meilleur F1 macro TP sur `val`.
+    Renvoie (tête avec les meilleurs poids, métriques val de la meilleure epoch, historique par epoch).
+    """
     head = HOIHead()
     optimizer = torch.optim.Adam(head.parameters(), lr=config['learning_rate'])
     criterion = torch.nn.CrossEntropyLoss(weight=torch.tensor(config['class_weights']))
     trainable = [r for r in train if r['has_pairs']]
 
-    history, best = [], None
+    history, best, best_state = [], None, None
     for epoch in range(config['num_epochs']):
         start = time.time()
         head.train()
@@ -207,11 +193,38 @@ def main():
         history.append(row)
         if best is None or m['TP_f1_global'] > best['TP_f1_global']:
             best = {'epoch': epoch, **m}
-            torch.save(head.state_dict(), path(config['weights_out']))
-        if epoch % 10 == 0 or epoch == config['num_epochs'] - 1:
+            best_state = copy.deepcopy(head.state_dict())
+        if verbose and (epoch % 10 == 0 or epoch == config['num_epochs'] - 1):
             print(f"epoch {epoch:3d}  train {row['train_loss']:.3f}  val {row['val_loss']:.3f}  "
                   f"BP acc {m['BP_acc_global']:.3f}  TP acc {m['TP_acc_global']:.3f}  "
                   f"TP F1 {m['TP_f1_global']:.3f}  ({row['epoch_time']:.1f}s)")
+
+    head.load_state_dict(best_state)
+    return head, best, history
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--config", help="fichier JSON qui surcharge DEFAULT_CONFIG")
+    args = parser.parse_args()
+
+    config = dict(DEFAULT_CONFIG)
+    if args.config:
+        with open(args.config) as f:
+            config.update(json.load(f))
+    path = lambda p: os.path.join(REPO_ROOT, p)  # noqa: E731
+    os.makedirs(path(config['output_dir']), exist_ok=True)
+    os.makedirs(os.path.dirname(path(config['weights_out'])), exist_ok=True)
+
+    random.seed(config['seed'])
+    torch.manual_seed(config['seed'])
+
+    records = prepare(torch.load(path(config['cache_file']))['records'])
+    train, val, test = stratified_split(records, config['split'], config['seed'])
+    print(f"split : {len(train)} train / {len(val)} val / {len(test)} test")
+
+    head, best, history = fit(train, val, config)
+    torch.save(head.state_dict(), path(config['weights_out']))
 
     out_dir = path(config['output_dir'])
     pd.DataFrame(history).to_csv(os.path.join(out_dir, 'training_metrics.csv'), index=False)
@@ -231,7 +244,7 @@ def main():
     plt.close(fig)
 
     # Évaluation finale sur test avec les poids de l'epoch retenue
-    head.load_state_dict(torch.load(path(config['weights_out'])))
+    criterion = torch.nn.CrossEntropyLoss(weight=torch.tensor(config['class_weights']))
     test_metrics = evaluate(head, test, criterion)
     for method in ('BP', 'TP'):
         plot_confusions(test_metrics, method, os.path.join(out_dir, f'confusion_{method}_test.png'),
