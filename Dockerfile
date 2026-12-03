@@ -18,4 +18,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # pour ne pas les retélécharger à chaque conteneur.
 ENV TORCH_HOME=/workspace/.cache/torch \
     PYTHONUNBUFFERED=1 \
-    MPLCONFIGDIR=/tmp/matplotlib
+    MPLCONFIGDIR=/tmp/matplotlib \
+    GRADIO_SERVER_NAME=0.0.0.0
+
+EXPOSE 7860

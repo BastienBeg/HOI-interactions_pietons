@@ -11,3 +11,4 @@ checkpoints/
 data/raw_images/
 data/cache/
 mask-r-cnn/results/seeds/*/hoi_head.pth
+outputs/

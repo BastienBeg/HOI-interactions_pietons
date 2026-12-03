@@ -57,6 +57,7 @@ class MaskRCNNWithHOI(nn.Module):
             - 'h_feats' [N_h, 256, 7, 7], 'o_feats' [N_o, 256, 7, 7] : features RoI
             - 'h_boxes' [N_h, 4], 'o_boxes' [N_o, 4] : boîtes normalisées (x1, y1, x2, y2) dans [0, 1]
             - 'o_labels' [N_o] : 2 (vélo) ou 41 (skateboard)
+            - 'h_det_idx' [N_h], 'o_det_idx' [N_o] : indices correspondants dans 'detections'
         """
         original_sizes = [tuple(img.shape[-2:]) for img in images]
 
@@ -75,15 +76,17 @@ class MaskRCNNWithHOI(nn.Module):
             roi_heads.mask_roi_pool = mask_pool
 
         # Sélection des personnes et des objets d'intérêt (boîtes dans le repère de l'image redimensionnée)
-        h_boxes, o_boxes, o_labels = [], [], []
+        h_boxes, o_boxes, o_labels, h_idx, o_idx = [], [], [], [], []
         for det in detections:
             keep = det['scores'] > self.score_thresh
-            boxes, labels = det['boxes'][keep], det['labels'][keep]
-            is_person = labels == PERSON
-            is_object = (labels == BICYCLE) | (labels == SKATEBOARD)
-            h_boxes.append(boxes[is_person])
-            o_boxes.append(boxes[is_object])
-            o_labels.append(labels[is_object])
+            is_person = keep & (det['labels'] == PERSON)
+            is_object = keep & ((det['labels'] == BICYCLE) | (det['labels'] == SKATEBOARD))
+            # indices dans les détections, pour retrouver les masques à l'affichage
+            h_idx.append(is_person.nonzero().flatten())
+            o_idx.append(is_object.nonzero().flatten())
+            h_boxes.append(det['boxes'][is_person])
+            o_boxes.append(det['boxes'][is_object])
+            o_labels.append(det['labels'][is_object])
 
         # RoIAlign : une liste de boîtes par image, dans le même repère que les features
         h_feats = self.roi_align(features, h_boxes, image_list.image_sizes).split([len(b) for b in h_boxes])
@@ -101,6 +104,8 @@ class MaskRCNNWithHOI(nn.Module):
                 'h_boxes': h_boxes[i] / scale,
                 'o_boxes': o_boxes[i] / scale,
                 'o_labels': o_labels[i],
+                'h_det_idx': h_idx[i],
+                'o_det_idx': o_idx[i],
             })
         return results
 

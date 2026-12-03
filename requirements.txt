@@ -19,6 +19,9 @@ parse==1.22.4
 requests==2.34.2
 requests-futures==1.1.0
 
+# Démo web (mask-r-cnn/app.py)
+gradio==6.33.0
+
 # Notebooks
 ipykernel==7.4.0
 nbstripout==0.9.2
