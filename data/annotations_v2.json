@@ -69,7 +69,27 @@
    ],
    "commentaire": "",
    "duree_s": 72.5,
-   "date": "2026-12-03T13:23:12"
+   "date": "2026-12-03T13:23:12",
+   "relecture": "2026-12-03T20:22:01",
+   "duree_relecture_s": 6.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 2162268,
+     "objet": 643522,
+     "label": "tient"
+    },
+    {
+     "personne": 1270440,
+     "objet": 124891,
+     "label": "tient"
+    },
+    {
+     "personne": 1275433,
+     "objet": 2035332,
+     "label": "incertain"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000413689": {
    "statut": "annotee",
@@ -121,7 +141,17 @@
    ],
    "commentaire": "",
    "duree_s": 4.3,
-   "date": "2026-12-03T13:23:57"
+   "date": "2026-12-03T13:23:57",
+   "relecture": "2026-12-03T20:02:18",
+   "duree_relecture_s": 3.6,
+   "paires_avant_relecture": [
+    {
+     "personne": 1723948,
+     "objet": 638070,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000319647": {
    "statut": "annotee",
@@ -134,7 +164,17 @@
    ],
    "commentaire": "",
    "duree_s": 4.0,
-   "date": "2026-12-03T13:24:01"
+   "date": "2026-12-03T13:24:01",
+   "relecture": "2026-12-03T20:26:31",
+   "duree_relecture_s": 3.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 430668,
+     "objet": 642705,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000167486": {
    "statut": "annotee",
@@ -204,7 +244,17 @@
    ],
    "commentaire": "",
    "duree_s": 4.5,
-   "date": "2026-12-03T13:24:52"
+   "date": "2026-12-03T13:24:52",
+   "relecture": "2026-12-03T19:55:33",
+   "duree_relecture_s": 4.5,
+   "paires_avant_relecture": [
+    {
+     "personne": 489338,
+     "objet": 2181271,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000121006": {
    "statut": "inutilisable",
@@ -269,7 +319,17 @@
    ],
    "commentaire": "",
    "duree_s": 10.8,
-   "date": "2026-12-03T13:26:21"
+   "date": "2026-12-03T13:26:21",
+   "relecture": "2026-12-03T19:55:10",
+   "duree_relecture_s": 38.5,
+   "paires_avant_relecture": [
+    {
+     "personne": 441260,
+     "objet": 645990,
+     "label": "proche"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000080471": {
    "statut": "annotee",
@@ -282,7 +342,17 @@
    ],
    "commentaire": "",
    "duree_s": 9.3,
-   "date": "2026-12-03T13:26:30"
+   "date": "2026-12-03T13:26:30",
+   "relecture": "2026-12-03T19:56:47",
+   "duree_relecture_s": 6.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 191909,
+     "objet": 125969,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000438081": {
    "statut": "annotee",
@@ -334,7 +404,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.0,
-   "date": "2026-12-03T13:26:50"
+   "date": "2026-12-03T13:26:50",
+   "relecture": "2026-12-03T20:00:48",
+   "duree_relecture_s": 4.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 429411,
+     "objet": 639298,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000187473": {
    "statut": "annotee",
@@ -432,7 +512,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.3,
-   "date": "2026-12-03T13:27:50"
+   "date": "2026-12-03T13:27:50",
+   "relecture": "2026-12-03T19:55:29",
+   "duree_relecture_s": 4.0,
+   "paires_avant_relecture": [
+    {
+     "personne": 434657,
+     "objet": 639735,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000319607": {
    "statut": "annotee",
@@ -458,7 +548,17 @@
    ],
    "commentaire": "",
    "duree_s": 7.7,
-   "date": "2026-12-03T13:28:00"
+   "date": "2026-12-03T13:28:00",
+   "relecture": "2026-12-03T20:02:30",
+   "duree_relecture_s": 2.5,
+   "paires_avant_relecture": [
+    {
+     "personne": 454176,
+     "objet": 639034,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000319139": {
    "statut": "inutilisable",
@@ -478,7 +578,17 @@
    ],
    "commentaire": "",
    "duree_s": 8.4,
-   "date": "2026-12-03T13:28:25"
+   "date": "2026-12-03T13:28:25",
+   "relecture": "2026-12-03T19:55:55",
+   "duree_relecture_s": 12.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 259686,
+     "objet": 129675,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000076547": {
    "statut": "annotee",
@@ -517,7 +627,17 @@
    ],
    "commentaire": "",
    "duree_s": 10.8,
-   "date": "2026-12-03T13:28:44"
+   "date": "2026-12-03T13:28:44",
+   "relecture": "2026-12-03T20:25:05",
+   "duree_relecture_s": 3.7,
+   "paires_avant_relecture": [
+    {
+     "personne": 451918,
+     "objet": 638485,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000156500": {
    "statut": "annotee",
@@ -538,12 +658,22 @@
     {
      "personne": 1744071,
      "objet": 646275,
-     "label": "incertain"
+     "label": "sur_mouvement"
     }
    ],
    "commentaire": "",
    "duree_s": 31.9,
-   "date": "2026-12-03T13:31:30"
+   "date": "2026-12-03T13:31:30",
+   "relecture": "2026-12-03T20:17:55",
+   "duree_relecture_s": 14.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 1744071,
+     "objet": 646275,
+     "label": "incertain"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000246005": {
    "statut": "annotee",
@@ -564,17 +694,21 @@
    "date": "2026-12-03T13:31:40"
   },
   "000000414510": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 28.9,
+   "date": "2026-12-03T13:32:09",
+   "relecture": "2026-12-03T20:19:45",
+   "duree_relecture_s": 5.7,
+   "paires_avant_relecture": [
     {
      "personne": 2157191,
      "objet": 127044,
      "label": "incertain"
     }
    ],
-   "commentaire": "",
-   "duree_s": 28.9,
-   "date": "2026-12-03T13:32:09"
+   "statut_avant_relecture": "annotee"
   },
   "000000290767": {
    "statut": "annotee",
@@ -618,7 +752,22 @@
    ],
    "commentaire": "",
    "duree_s": 13.6,
-   "date": "2026-12-03T13:33:13"
+   "date": "2026-12-03T13:33:13",
+   "relecture": "2026-12-03T20:16:46",
+   "duree_relecture_s": 12.5,
+   "paires_avant_relecture": [
+    {
+     "personne": 198206,
+     "objet": 124972,
+     "label": "tient"
+    },
+    {
+     "personne": 189975,
+     "objet": 126702,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000087920": {
    "statut": "annotee",
@@ -677,7 +826,17 @@
    ],
    "commentaire": "",
    "duree_s": 5.3,
-   "date": "2026-12-03T13:33:49"
+   "date": "2026-12-03T13:33:49",
+   "relecture": "2026-12-03T20:02:43",
+   "duree_relecture_s": 1.7,
+   "paires_avant_relecture": [
+    {
+     "personne": 1740664,
+     "objet": 640010,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000049371": {
    "statut": "annotee",
@@ -690,11 +849,27 @@
    ],
    "commentaire": "",
    "duree_s": 10.8,
-   "date": "2026-12-03T13:34:00"
+   "date": "2026-12-03T13:34:00",
+   "relecture": "2026-12-03T20:01:38",
+   "duree_relecture_s": 5.7,
+   "paires_avant_relecture": [
+    {
+     "personne": 200103,
+     "objet": 130410,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000113521": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 38.3,
+   "date": "2026-12-03T13:34:38",
+   "relecture": "2026-12-03T20:21:12",
+   "duree_relecture_s": 8.6,
+   "paires_avant_relecture": [
     {
      "personne": 203219,
      "objet": 1767419,
@@ -721,9 +896,7 @@
      "label": "incertain"
     }
    ],
-   "commentaire": "",
-   "duree_s": 38.3,
-   "date": "2026-12-03T13:34:38"
+   "statut_avant_relecture": "annotee"
   },
   "000000064028": {
    "statut": "annotee",
@@ -736,7 +909,17 @@
    ],
    "commentaire": "",
    "duree_s": 7.9,
-   "date": "2026-12-03T13:34:46"
+   "date": "2026-12-03T13:34:46",
+   "relecture": "2026-12-03T20:22:26",
+   "duree_relecture_s": 15.3,
+   "paires_avant_relecture": [
+    {
+     "personne": 441556,
+     "objet": 640582,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000159972": {
    "statut": "annotee",
@@ -777,12 +960,22 @@
     {
      "personne": 447494,
      "objet": 642476,
-     "label": "sur_arret"
+     "label": "tient"
     }
    ],
    "commentaire": "",
    "duree_s": 4.9,
-   "date": "2026-12-03T13:35:18"
+   "date": "2026-12-03T13:35:18",
+   "relecture": "2026-12-03T20:22:11",
+   "duree_relecture_s": 9.7,
+   "paires_avant_relecture": [
+    {
+     "personne": 447494,
+     "objet": 642476,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000257236": {
    "statut": "annotee",
@@ -808,7 +1001,17 @@
    ],
    "commentaire": "",
    "duree_s": 7.9,
-   "date": "2026-12-03T13:35:30"
+   "date": "2026-12-03T13:35:30",
+   "relecture": "2026-12-03T20:00:24",
+   "duree_relecture_s": 11.0,
+   "paires_avant_relecture": [
+    {
+     "personne": 1302900,
+     "objet": 125659,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000049592": {
    "statut": "annotee",
@@ -824,8 +1027,14 @@
    "date": "2026-12-03T13:35:37"
   },
   "000000013296": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 66.8,
+   "date": "2026-12-03T13:36:44",
+   "relecture": "2026-12-03T20:18:05",
+   "duree_relecture_s": 10.6,
+   "paires_avant_relecture": [
     {
      "personne": 262666,
      "objet": 127374,
@@ -857,9 +1066,7 @@
      "label": "sur_mouvement"
     }
    ],
-   "commentaire": "",
-   "duree_s": 66.8,
-   "date": "2026-12-03T13:36:44"
+   "statut_avant_relecture": "annotee"
   },
   "000000570834": {
    "statut": "inutilisable",
@@ -892,7 +1099,17 @@
    ],
    "commentaire": "",
    "duree_s": 27.2,
-   "date": "2026-12-03T13:37:28"
+   "date": "2026-12-03T13:37:28",
+   "relecture": "2026-12-03T20:12:52",
+   "duree_relecture_s": 23.5,
+   "paires_avant_relecture": [
+    {
+     "personne": 190914,
+     "objet": 128655,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000418711": {
    "statut": "inutilisable",
@@ -925,7 +1142,17 @@
    ],
    "commentaire": "",
    "duree_s": 5.3,
-   "date": "2026-12-03T13:37:56"
+   "date": "2026-12-03T13:37:56",
+   "relecture": "2026-12-03T20:01:59",
+   "duree_relecture_s": 4.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 452117,
+     "objet": 641955,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000010678": {
    "statut": "annotee",
@@ -971,7 +1198,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.6,
-   "date": "2026-12-03T13:38:19"
+   "date": "2026-12-03T13:38:19",
+   "relecture": "2026-12-03T20:02:49",
+   "duree_relecture_s": 6.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 194775,
+     "objet": 126331,
+     "label": "proche"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000247493": {
    "statut": "annotee",
@@ -997,7 +1234,17 @@
    ],
    "commentaire": "",
    "duree_s": 5.1,
-   "date": "2026-12-03T13:38:24"
+   "date": "2026-12-03T13:38:24",
+   "relecture": "2026-12-03T20:03:08",
+   "duree_relecture_s": 2.5,
+   "paires_avant_relecture": [
+    {
+     "personne": 447008,
+     "objet": 641057,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000317320": {
    "statut": "annotee",
@@ -1010,7 +1257,17 @@
    ],
    "commentaire": "",
    "duree_s": 9.1,
-   "date": "2026-12-03T13:38:34"
+   "date": "2026-12-03T13:38:34",
+   "relecture": "2026-12-03T20:02:34",
+   "duree_relecture_s": 3.7,
+   "paires_avant_relecture": [
+    {
+     "personne": 1750285,
+     "objet": 126366,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000371706": {
    "statut": "annotee",
@@ -1185,7 +1442,17 @@
    ],
    "commentaire": "",
    "duree_s": 4.7,
-   "date": "2026-12-03T13:40:17"
+   "date": "2026-12-03T13:40:17",
+   "relecture": "2026-12-03T20:02:41",
+   "duree_relecture_s": 1.7,
+   "paires_avant_relecture": [
+    {
+     "personne": 219372,
+     "objet": 125199,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000263068": {
    "statut": "annotee",
@@ -1333,7 +1600,22 @@
    ],
    "commentaire": "",
    "duree_s": 25.5,
-   "date": "2026-12-03T13:41:30"
+   "date": "2026-12-03T13:41:30",
+   "relecture": "2026-12-03T20:23:36",
+   "duree_relecture_s": 24.0,
+   "paires_avant_relecture": [
+    {
+     "personne": 1725596,
+     "objet": 638946,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1718846,
+     "objet": 1474713,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000447119": {
    "statut": "annotee",
@@ -1450,7 +1732,17 @@
    ],
    "commentaire": "",
    "duree_s": 12.1,
-   "date": "2026-12-03T13:42:31"
+   "date": "2026-12-03T13:42:31",
+   "relecture": "2026-12-03T20:02:22",
+   "duree_relecture_s": 2.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 205873,
+     "objet": 125479,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000385972": {
    "statut": "annotee",
@@ -1556,8 +1848,14 @@
    "date": "2026-12-03T13:43:22"
   },
   "000000555622": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 74.0,
+   "date": "2026-12-03T13:44:36",
+   "relecture": "2026-12-03T19:56:28",
+   "duree_relecture_s": 19.4,
+   "paires_avant_relecture": [
     {
      "personne": 187050,
      "objet": 124974,
@@ -1579,9 +1877,7 @@
      "label": "incertain"
     }
    ],
-   "commentaire": "",
-   "duree_s": 74.0,
-   "date": "2026-12-03T13:44:36"
+   "statut_avant_relecture": "annotee"
   },
   "000000051643": {
    "statut": "annotee",
@@ -1612,7 +1908,17 @@
    ],
    "commentaire": "",
    "duree_s": 16.1,
-   "date": "2026-12-03T13:44:59"
+   "date": "2026-12-03T13:44:59",
+   "relecture": "2026-12-03T19:57:08",
+   "duree_relecture_s": 21.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 192579,
+     "objet": 125919,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000541897": {
    "statut": "annotee",
@@ -1625,7 +1931,17 @@
    ],
    "commentaire": "",
    "duree_s": 13.3,
-   "date": "2026-12-03T13:45:12"
+   "date": "2026-12-03T13:45:12",
+   "relecture": "2026-12-03T20:02:28",
+   "duree_relecture_s": 5.6,
+   "paires_avant_relecture": [
+    {
+     "personne": 188888,
+     "objet": 125878,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000074099": {
    "statut": "annotee",
@@ -1843,8 +2159,14 @@
    "date": "2026-12-03T13:47:23"
   },
   "000000431113": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 17.2,
+   "date": "2026-12-03T13:47:40",
+   "relecture": "2026-12-03T20:20:15",
+   "duree_relecture_s": 12.0,
+   "paires_avant_relecture": [
     {
      "personne": 213428,
      "objet": 126333,
@@ -1856,9 +2178,7 @@
      "label": "incertain"
     }
    ],
-   "commentaire": "",
-   "duree_s": 17.2,
-   "date": "2026-12-03T13:47:40"
+   "statut_avant_relecture": "annotee"
   },
   "000000317176": {
    "statut": "annotee",
@@ -1884,7 +2204,17 @@
    ],
    "commentaire": "",
    "duree_s": 10.0,
-   "date": "2026-12-03T13:47:54"
+   "date": "2026-12-03T13:47:54",
+   "relecture": "2026-12-03T20:02:20",
+   "duree_relecture_s": 1.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 191596,
+     "objet": 128276,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000461458": {
    "statut": "annotee",
@@ -1915,7 +2245,22 @@
    ],
    "commentaire": "",
    "duree_s": 10.9,
-   "date": "2026-12-03T13:48:08"
+   "date": "2026-12-03T13:48:08",
+   "relecture": "2026-12-03T19:56:09",
+   "duree_relecture_s": 3.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 214767,
+     "objet": 128778,
+     "label": "tient"
+    },
+    {
+     "personne": 1214538,
+     "objet": 1765803,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000411472": {
    "statut": "annotee",
@@ -1948,7 +2293,17 @@
    ],
    "commentaire": "",
    "duree_s": 13.1,
-   "date": "2026-12-03T13:48:38"
+   "date": "2026-12-03T13:48:38",
+   "relecture": "2026-12-03T19:56:40",
+   "duree_relecture_s": 11.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 194555,
+     "objet": 131166,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000524061": {
    "statut": "annotee",
@@ -2023,7 +2378,27 @@
    ],
    "commentaire": "",
    "duree_s": 27.8,
-   "date": "2026-12-03T13:49:30"
+   "date": "2026-12-03T13:49:30",
+   "relecture": "2026-12-03T20:07:35",
+   "duree_relecture_s": 25.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 460743,
+     "objet": 646125,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1687742,
+     "objet": 646434,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1720177,
+     "objet": 646488,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000276768": {
    "statut": "annotee",
@@ -2227,7 +2602,17 @@
    ],
    "commentaire": "",
    "duree_s": 2.9,
-   "date": "2026-12-03T13:51:29"
+   "date": "2026-12-03T13:51:29",
+   "relecture": "2026-12-03T20:24:33",
+   "duree_relecture_s": 4.0,
+   "paires_avant_relecture": [
+    {
+     "personne": 447901,
+     "objet": 637892,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000215456": {
    "statut": "annotee",
@@ -2323,7 +2708,22 @@
    ],
    "commentaire": "",
    "duree_s": 35.9,
-   "date": "2026-12-03T13:52:28"
+   "date": "2026-12-03T13:52:28",
+   "relecture": "2026-12-03T20:17:18",
+   "duree_relecture_s": 12.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 213169,
+     "objet": 126068,
+     "label": "sur_arret"
+    },
+    {
+     "personne": 190251,
+     "objet": 640306,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000144333": {
    "statut": "annotee",
@@ -2431,7 +2831,17 @@
    ],
    "commentaire": "",
    "duree_s": 7.8,
-   "date": "2026-12-03T13:53:43"
+   "date": "2026-12-03T13:53:43",
+   "relecture": "2026-12-03T20:02:14",
+   "duree_relecture_s": 11.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 449584,
+     "objet": 639935,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000410680": {
    "statut": "annotee",
@@ -2517,17 +2927,21 @@
    "date": "2026-12-03T13:54:41"
   },
   "000000257084": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 32.8,
+   "date": "2026-12-03T13:55:14",
+   "relecture": "2026-12-03T20:23:50",
+   "duree_relecture_s": 13.3,
+   "paires_avant_relecture": [
     {
      "personne": 449065,
      "objet": 639640,
      "label": "sur_arret"
     }
    ],
-   "commentaire": "",
-   "duree_s": 32.8,
-   "date": "2026-12-03T13:55:14"
+   "statut_avant_relecture": "annotee"
   },
   "000000522423": {
    "statut": "annotee",
@@ -2623,7 +3037,17 @@
    ],
    "commentaire": "",
    "duree_s": 6.4,
-   "date": "2026-12-03T13:57:01"
+   "date": "2026-12-03T13:57:01",
+   "relecture": "2026-12-03T20:03:15",
+   "duree_relecture_s": 3.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 443999,
+     "objet": 2181038,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000532175": {
    "statut": "annotee",
@@ -2737,7 +3161,17 @@
    ],
    "commentaire": "",
    "duree_s": 6.0,
-   "date": "2026-12-03T13:57:59"
+   "date": "2026-12-03T13:57:59",
+   "relecture": "2026-12-03T20:01:01",
+   "duree_relecture_s": 13.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 1296664,
+     "objet": 129490,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000131581": {
    "statut": "annotee",
@@ -2763,7 +3197,17 @@
    ],
    "commentaire": "",
    "duree_s": 8.0,
-   "date": "2026-12-03T13:58:11"
+   "date": "2026-12-03T13:58:11",
+   "relecture": "2026-12-03T19:59:28",
+   "duree_relecture_s": 139.6,
+   "paires_avant_relecture": [
+    {
+     "personne": 184840,
+     "objet": 643875,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000549390": {
    "statut": "annotee",
@@ -2814,7 +3258,17 @@
    ],
    "commentaire": "",
    "duree_s": 8.7,
-   "date": "2026-12-03T13:58:59"
+   "date": "2026-12-03T13:58:59",
+   "relecture": "2026-12-03T19:59:39",
+   "duree_relecture_s": 11.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 212989,
+     "objet": 125829,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000265303": {
    "statut": "annotee",
@@ -2873,7 +3327,32 @@
    ],
    "commentaire": "",
    "duree_s": 43.3,
-   "date": "2026-12-03T14:00:41"
+   "date": "2026-12-03T14:00:41",
+   "relecture": "2026-12-03T20:03:06",
+   "duree_relecture_s": 16.7,
+   "paires_avant_relecture": [
+    {
+     "personne": 188899,
+     "objet": 126520,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1739769,
+     "objet": 126520,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 257247,
+     "objet": 126817,
+     "label": "sur_arret"
+    },
+    {
+     "personne": 257457,
+     "objet": 129141,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000003553": {
    "statut": "annotee",
@@ -2943,7 +3422,17 @@
    ],
    "commentaire": "",
    "duree_s": 4.9,
-   "date": "2026-12-03T14:01:27"
+   "date": "2026-12-03T14:01:27",
+   "relecture": "2026-12-03T20:25:10",
+   "duree_relecture_s": 4.3,
+   "paires_avant_relecture": [
+    {
+     "personne": 2159220,
+     "objet": 639627,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000018171": {
    "statut": "annotee",
@@ -2972,17 +3461,21 @@
    "date": "2026-12-03T14:01:36"
   },
   "000000241720": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 15.1,
+   "date": "2026-12-03T14:01:52",
+   "relecture": "2026-12-03T20:14:34",
+   "duree_relecture_s": 14.0,
+   "paires_avant_relecture": [
     {
      "personne": 2162626,
      "objet": 125339,
      "label": "tient"
     }
    ],
-   "commentaire": "",
-   "duree_s": 15.1,
-   "date": "2026-12-03T14:01:52"
+   "statut_avant_relecture": "annotee"
   },
   "000000377105": {
    "statut": "annotee",
@@ -3008,7 +3501,17 @@
    ],
    "commentaire": "",
    "duree_s": 6.1,
-   "date": "2026-12-03T14:02:07"
+   "date": "2026-12-03T14:02:07",
+   "relecture": "2026-12-03T19:55:25",
+   "duree_relecture_s": 14.6,
+   "paires_avant_relecture": [
+    {
+     "personne": 454423,
+     "objet": 639463,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000542820": {
    "statut": "annotee",
@@ -3086,7 +3589,17 @@
    ],
    "commentaire": "",
    "duree_s": 5.4,
-   "date": "2026-12-03T14:02:44"
+   "date": "2026-12-03T14:02:44",
+   "relecture": "2026-12-03T20:00:13",
+   "duree_relecture_s": 6.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 1737335,
+     "objet": 637840,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000084585": {
    "statut": "annotee",
@@ -3099,7 +3612,17 @@
    ],
    "commentaire": "",
    "duree_s": 4.3,
-   "date": "2026-12-03T14:02:49"
+   "date": "2026-12-03T14:02:49",
+   "relecture": "2026-12-03T20:01:05",
+   "duree_relecture_s": 4.0,
+   "paires_avant_relecture": [
+    {
+     "personne": 216279,
+     "objet": 126802,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000289343": {
    "statut": "annotee",
@@ -3145,7 +3668,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.5,
-   "date": "2026-12-03T14:03:20"
+   "date": "2026-12-03T14:03:20",
+   "relecture": "2026-12-03T20:24:57",
+   "duree_relecture_s": 3.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 430933,
+     "objet": 643293,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000116725": {
    "statut": "annotee",
@@ -3171,7 +3704,17 @@
    ],
    "commentaire": "",
    "duree_s": 6.1,
-   "date": "2026-12-03T14:03:32"
+   "date": "2026-12-03T14:03:32",
+   "relecture": "2026-12-03T20:27:16",
+   "duree_relecture_s": 4.3,
+   "paires_avant_relecture": [
+    {
+     "personne": 453960,
+     "objet": 643731,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000536932": {
    "statut": "annotee",
@@ -3353,12 +3896,22 @@
     {
      "personne": 188454,
      "objet": 127105,
-     "label": "incertain"
+     "label": "sur_mouvement"
     }
    ],
    "commentaire": "",
    "duree_s": 17.5,
-   "date": "2026-12-03T14:05:56"
+   "date": "2026-12-03T14:05:56",
+   "relecture": "2026-12-03T20:19:01",
+   "duree_relecture_s": 20.3,
+   "paires_avant_relecture": [
+    {
+     "personne": 188454,
+     "objet": 127105,
+     "label": "incertain"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000189794": {
    "statut": "annotee",
@@ -3735,7 +4288,17 @@
    ],
    "commentaire": "",
    "duree_s": 12.9,
-   "date": "2026-12-03T14:10:01"
+   "date": "2026-12-03T14:10:01",
+   "relecture": "2026-12-03T20:16:33",
+   "duree_relecture_s": 5.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 189564,
+     "objet": 126977,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000321107": {
    "statut": "annotee",
@@ -3827,7 +4390,17 @@
    ],
    "commentaire": "",
    "duree_s": 11.3,
-   "date": "2026-12-03T14:12:00"
+   "date": "2026-12-03T14:12:00",
+   "relecture": "2026-12-03T20:16:55",
+   "duree_relecture_s": 9.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 1705950,
+     "objet": 638065,
+     "label": "proche"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000017489": {
    "statut": "annotee",
@@ -3983,7 +4556,17 @@
    ],
    "commentaire": "",
    "duree_s": 33.6,
-   "date": "2026-12-03T14:13:46"
+   "date": "2026-12-03T14:13:46",
+   "relecture": "2026-12-03T20:17:24",
+   "duree_relecture_s": 5.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 225673,
+     "objet": 124746,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000460343": {
    "statut": "annotee",
@@ -4009,7 +4592,17 @@
    ],
    "commentaire": "",
    "duree_s": 7.6,
-   "date": "2026-12-03T14:13:58"
+   "date": "2026-12-03T14:13:58",
+   "relecture": "2026-12-03T20:01:33",
+   "duree_relecture_s": 27.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 227224,
+     "objet": 126624,
+     "label": "proche"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000171546": {
    "statut": "annotee",
@@ -4087,7 +4680,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.5,
-   "date": "2026-12-03T14:14:19"
+   "date": "2026-12-03T14:14:19",
+   "relecture": "2026-12-03T20:26:08",
+   "duree_relecture_s": 1.7,
+   "paires_avant_relecture": [
+    {
+     "personne": 439654,
+     "objet": 639330,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000421452": {
    "statut": "annotee",
@@ -4188,7 +4791,22 @@
    ],
    "commentaire": "",
    "duree_s": 26.3,
-   "date": "2026-12-03T14:15:13"
+   "date": "2026-12-03T14:15:13",
+   "relecture": "2026-12-03T20:20:47",
+   "duree_relecture_s": 31.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 443105,
+     "objet": 637986,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1714201,
+     "objet": 2167902,
+     "label": "incertain"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000201417": {
    "statut": "annotee",
@@ -4294,7 +4912,32 @@
    ],
    "commentaire": "",
    "duree_s": 68.6,
-   "date": "2026-12-03T14:17:48"
+   "date": "2026-12-03T14:17:48",
+   "relecture": "2026-12-03T20:19:39",
+   "duree_relecture_s": 37.5,
+   "paires_avant_relecture": [
+    {
+     "personne": 1697017,
+     "objet": 126147,
+     "label": "tient"
+    },
+    {
+     "personne": 1676770,
+     "objet": 2168452,
+     "label": "tient"
+    },
+    {
+     "personne": 1680375,
+     "objet": 1334766,
+     "label": "incertain"
+    },
+    {
+     "personne": 1701144,
+     "objet": 1768484,
+     "label": "incertain"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000069052": {
    "statut": "annotee",
@@ -4325,7 +4968,22 @@
    ],
    "commentaire": "",
    "duree_s": 3.5,
-   "date": "2026-12-03T14:17:57"
+   "date": "2026-12-03T14:17:57",
+   "relecture": "2026-12-03T20:03:12",
+   "duree_relecture_s": 3.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 497222,
+     "objet": 643981,
+     "label": "tient"
+    },
+    {
+     "personne": 497222,
+     "objet": 643550,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000029821": {
    "statut": "annotee",
@@ -4778,7 +5436,17 @@
    ],
    "commentaire": "",
    "duree_s": 5.5,
-   "date": "2026-12-03T14:22:39"
+   "date": "2026-12-03T14:22:39",
+   "relecture": "2026-12-03T20:13:09",
+   "duree_relecture_s": 4.3,
+   "paires_avant_relecture": [
+    {
+     "personne": 1715390,
+     "objet": 645035,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000123975": {
    "statut": "annotee",
@@ -4848,7 +5516,22 @@
    ],
    "commentaire": "",
    "duree_s": 10.8,
-   "date": "2026-12-03T14:22:59"
+   "date": "2026-12-03T14:22:59",
+   "relecture": "2026-12-03T20:17:06",
+   "duree_relecture_s": 10.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 205130,
+     "objet": 129376,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 262670,
+     "objet": 637837,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000575027": {
    "statut": "annotee",
@@ -4978,7 +5661,17 @@
    ],
    "commentaire": "",
    "duree_s": 7.4,
-   "date": "2026-12-03T14:23:55"
+   "date": "2026-12-03T14:23:55",
+   "relecture": "2026-12-03T20:01:52",
+   "duree_relecture_s": 7.0,
+   "paires_avant_relecture": [
+    {
+     "personne": 491900,
+     "objet": 644375,
+     "label": "proche"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000082548": {
    "statut": "annotee",
@@ -4991,7 +5684,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.9,
-   "date": "2026-12-03T14:23:59"
+   "date": "2026-12-03T14:23:59",
+   "relecture": "2026-12-03T20:00:35",
+   "duree_relecture_s": 11.0,
+   "paires_avant_relecture": [
+    {
+     "personne": 210363,
+     "objet": 2168469,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000239580": {
    "statut": "annotee",
@@ -5071,7 +5774,32 @@
    ],
    "commentaire": "",
    "duree_s": 31.4,
-   "date": "2026-12-03T14:24:47"
+   "date": "2026-12-03T14:24:47",
+   "relecture": "2026-12-03T20:13:26",
+   "duree_relecture_s": 16.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 1708457,
+     "objet": 644619,
+     "label": "tient"
+    },
+    {
+     "personne": 466943,
+     "objet": 645820,
+     "label": "tient"
+    },
+    {
+     "personne": 496283,
+     "objet": 640123,
+     "label": "sur_arret"
+    },
+    {
+     "personne": 514663,
+     "objet": 645503,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000454457": {
    "statut": "annotee",
@@ -5162,7 +5890,17 @@
    ],
    "commentaire": "",
    "duree_s": 52.6,
-   "date": "2026-12-03T14:27:04"
+   "date": "2026-12-03T14:27:04",
+   "relecture": "2026-12-03T20:25:26",
+   "duree_relecture_s": 4.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 192548,
+     "objet": 643611,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000194336": {
    "statut": "annotee",
@@ -5240,7 +5978,7 @@
     {
      "personne": 1679192,
      "objet": 1766013,
-     "label": "tient"
+     "label": "incertain"
     },
     {
      "personne": 1687487,
@@ -5255,7 +5993,32 @@
    ],
    "commentaire": "",
    "duree_s": 31.8,
-   "date": "2026-12-03T14:27:58"
+   "date": "2026-12-03T14:27:58",
+   "relecture": "2026-12-03T20:00:07",
+   "duree_relecture_s": 27.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 200918,
+     "objet": 645032,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1679192,
+     "objet": 1766013,
+     "label": "tient"
+    },
+    {
+     "personne": 1687487,
+     "objet": 125656,
+     "label": "incertain"
+    },
+    {
+     "personne": 1687267,
+     "objet": 1766013,
+     "label": "incertain"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000229553": {
    "statut": "annotee",
@@ -5420,7 +6183,22 @@
    ],
    "commentaire": "",
    "duree_s": 18.5,
-   "date": "2026-12-03T14:32:25"
+   "date": "2026-12-03T14:32:25",
+   "relecture": "2026-12-03T20:15:54",
+   "duree_relecture_s": 24.0,
+   "paires_avant_relecture": [
+    {
+     "personne": 453070,
+     "objet": 638356,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1261744,
+     "objet": 1859906,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000101070": {
    "statut": "annotee",
@@ -5448,7 +6226,32 @@
    ],
    "commentaire": "",
    "duree_s": 17.4,
-   "date": "2026-12-03T14:32:43"
+   "date": "2026-12-03T14:32:43",
+   "relecture": "2026-12-03T20:21:55",
+   "duree_relecture_s": 21.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 472538,
+     "objet": 644919,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 472538,
+     "objet": 1335017,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 488672,
+     "objet": 1334037,
+     "label": "incertain"
+    },
+    {
+     "personne": 535391,
+     "objet": 1334037,
+     "label": "incertain"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000414709": {
    "statut": "annotee",
@@ -5656,17 +6459,21 @@
    "date": "2026-12-03T14:34:28"
   },
   "000000577932": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 59.0,
+   "date": "2026-12-03T14:35:27",
+   "relecture": "2026-12-03T20:13:05",
+   "duree_relecture_s": 4.8,
+   "paires_avant_relecture": [
     {
      "personne": 207891,
      "objet": 125845,
      "label": "sur_arret"
     }
    ],
-   "commentaire": "",
-   "duree_s": 59.0,
-   "date": "2026-12-03T14:35:27"
+   "statut_avant_relecture": "annotee"
   },
   "000000507741": {
    "statut": "annotee",
@@ -5819,7 +6626,22 @@
    ],
    "commentaire": "",
    "duree_s": 19.3,
-   "date": "2026-12-03T14:37:10"
+   "date": "2026-12-03T14:37:10",
+   "relecture": "2026-12-03T20:11:18",
+   "duree_relecture_s": 7.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 426014,
+     "objet": 640074,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1732767,
+     "objet": 1473378,
+     "label": "proche"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000272671": {
    "statut": "annotee",
@@ -6218,12 +7040,22 @@
     {
      "personne": 2156660,
      "objet": 640043,
-     "label": "sur_arret"
+     "label": "tient"
     }
    ],
    "commentaire": "",
    "duree_s": 14.5,
-   "date": "2026-12-03T14:41:16"
+   "date": "2026-12-03T14:41:16",
+   "relecture": "2026-12-03T20:24:53",
+   "duree_relecture_s": 20.3,
+   "paires_avant_relecture": [
+    {
+     "personne": 2156660,
+     "objet": 640043,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000416098": {
    "statut": "inutilisable",
@@ -6297,17 +7129,21 @@
    "date": "2026-12-03T14:42:47"
   },
   "000000113756": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 11.6,
+   "date": "2026-12-03T14:42:59",
+   "relecture": "2026-12-03T20:24:12",
+   "duree_relecture_s": 4.2,
+   "paires_avant_relecture": [
     {
      "personne": 457114,
      "objet": 645614,
      "label": "sur_arret"
     }
    ],
-   "commentaire": "",
-   "duree_s": 11.6,
-   "date": "2026-12-03T14:42:59"
+   "statut_avant_relecture": "annotee"
   },
   "000000215782": {
    "statut": "annotee",
@@ -6534,7 +7370,17 @@
    ],
    "commentaire": "",
    "duree_s": 10.5,
-   "date": "2026-12-03T14:46:21"
+   "date": "2026-12-03T14:46:21",
+   "relecture": "2026-12-03T20:26:47",
+   "duree_relecture_s": 6.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 193314,
+     "objet": 643489,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000492020": {
    "statut": "annotee",
@@ -6733,7 +7579,37 @@
    ],
    "commentaire": "",
    "duree_s": 45.5,
-   "date": "2026-12-03T14:48:13"
+   "date": "2026-12-03T14:48:13",
+   "relecture": "2026-12-03T20:20:03",
+   "duree_relecture_s": 18.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 1257046,
+     "objet": 638510,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1239732,
+     "objet": 1861937,
+     "label": "sur_arret"
+    },
+    {
+     "personne": 2008687,
+     "objet": 1862011,
+     "label": "incertain"
+    },
+    {
+     "personne": 2167188,
+     "objet": 1861523,
+     "label": "tient"
+    },
+    {
+     "personne": 1280372,
+     "objet": 1861814,
+     "label": "incertain"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000476258": {
    "statut": "annotee",
@@ -6852,17 +7728,21 @@
    "date": "2026-12-03T14:49:50"
   },
   "000000162654": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 26.3,
+   "date": "2026-12-03T14:50:17",
+   "relecture": "2026-12-03T20:26:06",
+   "duree_relecture_s": 32.4,
+   "paires_avant_relecture": [
     {
      "personne": 1708385,
      "objet": 640358,
      "label": "sur_arret"
     }
    ],
-   "commentaire": "",
-   "duree_s": 26.3,
-   "date": "2026-12-03T14:50:17"
+   "statut_avant_relecture": "annotee"
   },
   "000000281800": {
    "statut": "annotee",
@@ -7056,7 +7936,22 @@
    ],
    "commentaire": "",
    "duree_s": 7.4,
-   "date": "2026-12-03T14:51:50"
+   "date": "2026-12-03T14:51:50",
+   "relecture": "2026-12-03T20:02:03",
+   "duree_relecture_s": 2.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 183037,
+     "objet": 643133,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 229520,
+     "objet": 125465,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000553876": {
    "statut": "annotee",
@@ -7160,7 +8055,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.9,
-   "date": "2026-12-03T14:52:23"
+   "date": "2026-12-03T14:52:23",
+   "relecture": "2026-12-03T20:26:15",
+   "duree_relecture_s": 2.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 449131,
+     "objet": 642438,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000009885": {
    "statut": "annotee",
@@ -7319,17 +8224,21 @@
    "date": "2026-12-03T14:53:22"
   },
   "000000456184": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 4.7,
+   "date": "2026-12-03T14:53:27",
+   "relecture": "2026-12-03T20:17:40",
+   "duree_relecture_s": 15.9,
+   "paires_avant_relecture": [
     {
      "personne": 1284093,
      "objet": 1859928,
      "label": "sur_mouvement"
     }
    ],
-   "commentaire": "",
-   "duree_s": 4.7,
-   "date": "2026-12-03T14:53:27"
+   "statut_avant_relecture": "annotee"
   },
   "000000394747": {
    "statut": "annotee",
@@ -7407,7 +8316,17 @@
    ],
    "commentaire": "",
    "duree_s": 6.9,
-   "date": "2026-12-03T14:53:53"
+   "date": "2026-12-03T14:53:53",
+   "relecture": "2026-12-03T20:16:22",
+   "duree_relecture_s": 9.0,
+   "paires_avant_relecture": [
+    {
+     "personne": 2228910,
+     "objet": 124899,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000169356": {
    "statut": "annotee",
@@ -7451,7 +8370,17 @@
    ],
    "commentaire": "",
    "duree_s": 1.4,
-   "date": "2026-12-03T14:54:10"
+   "date": "2026-12-03T14:54:10",
+   "relecture": "2026-12-03T20:25:13",
+   "duree_relecture_s": 3.3,
+   "paires_avant_relecture": [
+    {
+     "personne": 478311,
+     "objet": 639453,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000130740": {
    "statut": "annotee",
@@ -7521,7 +8450,22 @@
    ],
    "commentaire": "",
    "duree_s": 9.4,
-   "date": "2026-12-03T14:54:37"
+   "date": "2026-12-03T14:54:37",
+   "relecture": "2026-12-03T20:27:17",
+   "duree_relecture_s": 1.5,
+   "paires_avant_relecture": [
+    {
+     "personne": 486920,
+     "objet": 645532,
+     "label": "sur_arret"
+    },
+    {
+     "personne": 494052,
+     "objet": 1473491,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000367409": {
    "statut": "annotee",
@@ -7570,7 +8514,22 @@
    ],
    "commentaire": "",
    "duree_s": 7.1,
-   "date": "2026-12-03T14:54:53"
+   "date": "2026-12-03T14:54:53",
+   "relecture": "2026-12-03T20:10:22",
+   "duree_relecture_s": 24.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 189702,
+     "objet": 638526,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 202748,
+     "objet": 126384,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000232311": {
    "statut": "annotee",
@@ -7614,7 +8573,17 @@
    ],
    "commentaire": "",
    "duree_s": 8.3,
-   "date": "2026-12-03T14:55:39"
+   "date": "2026-12-03T14:55:39",
+   "relecture": "2026-12-03T20:27:08",
+   "duree_relecture_s": 4.6,
+   "paires_avant_relecture": [
+    {
+     "personne": 1719602,
+     "objet": 640970,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000581062": {
    "statut": "annotee",
@@ -7705,7 +8674,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.7,
-   "date": "2026-12-03T14:56:18"
+   "date": "2026-12-03T14:56:18",
+   "relecture": "2026-12-03T20:25:02",
+   "duree_relecture_s": 4.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 424921,
+     "objet": 638445,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000362739": {
    "statut": "annotee",
@@ -7809,7 +8788,17 @@
    ],
    "commentaire": "",
    "duree_s": 10.4,
-   "date": "2026-12-03T14:56:55"
+   "date": "2026-12-03T14:56:55",
+   "relecture": "2026-12-03T20:26:41",
+   "duree_relecture_s": 2.5,
+   "paires_avant_relecture": [
+    {
+     "personne": 507282,
+     "objet": 638078,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000569075": {
    "statut": "inutilisable",
@@ -8102,7 +9091,17 @@
    ],
    "commentaire": "",
    "duree_s": 2.8,
-   "date": "2026-12-03T14:58:26"
+   "date": "2026-12-03T14:58:26",
+   "relecture": "2026-12-03T20:02:39",
+   "duree_relecture_s": 5.6,
+   "paires_avant_relecture": [
+    {
+     "personne": 195755,
+     "objet": 127053,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000306266": {
    "statut": "annotee",
@@ -8518,7 +9517,17 @@
    ],
    "commentaire": "",
    "duree_s": 5.1,
-   "date": "2026-12-03T15:02:13"
+   "date": "2026-12-03T15:02:13",
+   "relecture": "2026-12-03T20:24:08",
+   "duree_relecture_s": 18.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 423295,
+     "objet": 639304,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000282835": {
    "statut": "annotee",
@@ -8635,7 +9644,17 @@
    ],
    "commentaire": "",
    "duree_s": 4.2,
-   "date": "2026-12-03T15:03:50"
+   "date": "2026-12-03T15:03:50",
+   "relecture": "2026-12-03T20:26:34",
+   "duree_relecture_s": 3.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 559085,
+     "objet": 639800,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000372551": {
    "statut": "annotee",
@@ -8860,7 +9879,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.7,
-   "date": "2026-12-03T15:05:07"
+   "date": "2026-12-03T15:05:07",
+   "relecture": "2026-12-03T20:00:43",
+   "duree_relecture_s": 8.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 225173,
+     "objet": 124698,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000020410": {
    "statut": "annotee",
@@ -8966,8 +9995,14 @@
    "date": "2026-12-03T15:06:27"
   },
   "000000572209": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 63.2,
+   "date": "2026-12-03T15:07:30",
+   "relecture": "2026-12-03T20:18:28",
+   "duree_relecture_s": 22.2,
+   "paires_avant_relecture": [
     {
      "personne": 1238401,
      "objet": 638274,
@@ -9004,9 +10039,7 @@
      "label": "incertain"
     }
    ],
-   "commentaire": "",
-   "duree_s": 63.2,
-   "date": "2026-12-03T15:07:30"
+   "statut_avant_relecture": "annotee"
   },
   "000000216021": {
    "statut": "annotee",
@@ -9108,11 +10141,31 @@
      "personne": 2167564,
      "objet": 129998,
      "label": "sur_arret"
+    },
+    {
+     "personne": 231599,
+     "objet": 2167871,
+     "label": "incertain"
     }
    ],
    "commentaire": "",
    "duree_s": 15.6,
-   "date": "2026-12-03T15:08:09"
+   "date": "2026-12-03T15:08:09",
+   "relecture": "2026-12-03T20:08:35",
+   "duree_relecture_s": 23.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 225050,
+     "objet": 639352,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 2167564,
+     "objet": 129998,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000071573": {
    "statut": "annotee",
@@ -9141,21 +10194,31 @@
    "date": "2026-12-03T15:08:16"
   },
   "000000053335": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 5.8,
+   "date": "2026-12-03T15:08:22",
+   "relecture": "2026-12-03T20:08:12",
+   "duree_relecture_s": 17.8,
+   "paires_avant_relecture": [
     {
      "personne": 189204,
      "objet": 128062,
      "label": "tient"
     }
    ],
-   "commentaire": "",
-   "duree_s": 5.8,
-   "date": "2026-12-03T15:08:22"
+   "statut_avant_relecture": "annotee"
   },
   "000000125822": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 33.7,
+   "date": "2026-12-03T15:08:56",
+   "relecture": "2026-12-03T20:21:21",
+   "duree_relecture_s": 8.7,
+   "paires_avant_relecture": [
     {
      "personne": 456565,
      "objet": 640916,
@@ -9172,9 +10235,7 @@
      "label": "incertain"
     }
    ],
-   "commentaire": "",
-   "duree_s": 33.7,
-   "date": "2026-12-03T15:08:56"
+   "statut_avant_relecture": "annotee"
   },
   "000000434993": {
    "statut": "annotee",
@@ -9410,7 +10471,22 @@
    ],
    "commentaire": "",
    "duree_s": 19.0,
-   "date": "2026-12-03T15:10:37"
+   "date": "2026-12-03T15:10:37",
+   "relecture": "2026-12-03T20:13:00",
+   "duree_relecture_s": 3.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 216839,
+     "objet": 642199,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 217194,
+     "objet": 126086,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000111371": {
    "statut": "annotee",
@@ -9449,20 +10525,34 @@
    ],
    "commentaire": "",
    "duree_s": 9.0,
-   "date": "2026-12-03T15:10:54"
+   "date": "2026-12-03T15:10:54",
+   "relecture": "2026-12-03T20:13:56",
+   "duree_relecture_s": 10.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 430088,
+     "objet": 642757,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000358237": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 10.0,
+   "date": "2026-12-03T15:11:04",
+   "relecture": "2026-12-03T20:14:20",
+   "duree_relecture_s": 11.1,
+   "paires_avant_relecture": [
     {
      "personne": 1718472,
      "objet": 126428,
      "label": "sur_mouvement"
     }
    ],
-   "commentaire": "",
-   "duree_s": 10.0,
-   "date": "2026-12-03T15:11:04"
+   "statut_avant_relecture": "annotee"
   },
   "000000341448": {
    "statut": "annotee",
@@ -9480,7 +10570,22 @@
    ],
    "commentaire": "",
    "duree_s": 16.6,
-   "date": "2026-12-03T15:11:21"
+   "date": "2026-12-03T15:11:21",
+   "relecture": "2026-12-03T20:27:03",
+   "duree_relecture_s": 16.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 1253872,
+     "objet": 641067,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1267751,
+     "objet": 1474692,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000438053": {
    "statut": "annotee",
@@ -9537,7 +10642,22 @@
    ],
    "commentaire": "",
    "duree_s": 25.2,
-   "date": "2026-12-03T15:11:55"
+   "date": "2026-12-03T15:11:55",
+   "relecture": "2026-12-03T20:01:45",
+   "duree_relecture_s": 6.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 445852,
+     "objet": 641634,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 2150832,
+     "objet": 1861506,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000037325": {
    "statut": "annotee",
@@ -9664,8 +10784,14 @@
    "date": "2026-12-03T15:12:44"
   },
   "000000144552": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 22.0,
+   "date": "2026-12-03T15:13:06",
+   "relecture": "2026-12-03T20:21:34",
+   "duree_relecture_s": 12.8,
+   "paires_avant_relecture": [
     {
      "personne": 1300564,
      "objet": 127734,
@@ -9677,9 +10803,7 @@
      "label": "incertain"
     }
    ],
-   "commentaire": "",
-   "duree_s": 22.0,
-   "date": "2026-12-03T15:13:06"
+   "statut_avant_relecture": "annotee"
   },
   "000000442463": {
    "statut": "annotee",
@@ -9719,11 +10843,31 @@
      "personne": 1297996,
      "objet": 638322,
      "label": "sur_mouvement"
+    },
+    {
+     "personne": 1318987,
+     "objet": 131527,
+     "label": "incertain"
     }
    ],
    "commentaire": "",
    "duree_s": 22.9,
-   "date": "2026-12-03T15:13:35"
+   "date": "2026-12-03T15:13:35",
+   "relecture": "2026-12-03T20:09:57",
+   "duree_relecture_s": 38.6,
+   "paires_avant_relecture": [
+    {
+     "personne": 1202252,
+     "objet": 638155,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1297996,
+     "objet": 638322,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000225919": {
    "statut": "annotee",
@@ -9793,7 +10937,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.9,
-   "date": "2026-12-03T15:14:09"
+   "date": "2026-12-03T15:14:09",
+   "relecture": "2026-12-03T20:16:28",
+   "duree_relecture_s": 5.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 448115,
+     "objet": 645952,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000160037": {
    "statut": "annotee",
@@ -9929,7 +11083,22 @@
    ],
    "commentaire": "",
    "duree_s": 13.6,
-   "date": "2026-12-03T15:15:34"
+   "date": "2026-12-03T15:15:34",
+   "relecture": "2026-12-03T20:25:34",
+   "duree_relecture_s": 7.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 190161,
+     "objet": 637947,
+     "label": "sur_arret"
+    },
+    {
+     "personne": 194190,
+     "objet": 125636,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000274148": {
    "statut": "annotee",
@@ -9955,11 +11124,27 @@
    ],
    "commentaire": "",
    "duree_s": 4.4,
-   "date": "2026-12-03T15:15:42"
+   "date": "2026-12-03T15:15:42",
+   "relecture": "2026-12-03T20:26:12",
+   "duree_relecture_s": 4.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 435192,
+     "objet": 642712,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000550147": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 45.3,
+   "date": "2026-12-03T15:16:28",
+   "relecture": "2026-12-03T20:23:12",
+   "duree_relecture_s": 46.3,
+   "paires_avant_relecture": [
     {
      "personne": 1274938,
      "objet": 1765912,
@@ -9996,9 +11181,7 @@
      "label": "sur_mouvement"
     }
    ],
-   "commentaire": "",
-   "duree_s": 45.3,
-   "date": "2026-12-03T15:16:28"
+   "statut_avant_relecture": "annotee"
   },
   "000000255164": {
    "statut": "annotee",
@@ -10066,17 +11249,21 @@
    "date": "2026-12-03T15:16:46"
   },
   "000000081443": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 45.2,
+   "date": "2026-12-03T15:17:31",
+   "relecture": "2026-12-03T20:10:45",
+   "duree_relecture_s": 23.4,
+   "paires_avant_relecture": [
     {
      "personne": 206403,
      "objet": 644660,
      "label": "sur_mouvement"
     }
    ],
-   "commentaire": "",
-   "duree_s": 45.2,
-   "date": "2026-12-03T15:17:31"
+   "statut_avant_relecture": "annotee"
   },
   "000000172425": {
    "statut": "annotee",
@@ -10102,7 +11289,17 @@
    ],
    "commentaire": "",
    "duree_s": 8.4,
-   "date": "2026-12-03T15:17:43"
+   "date": "2026-12-03T15:17:43",
+   "relecture": "2026-12-03T20:25:21",
+   "duree_relecture_s": 8.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 2198575,
+     "objet": 638051,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000058464": {
    "statut": "annotee",
@@ -10196,17 +11393,21 @@
    "date": "2026-12-03T15:18:18"
   },
   "000000525667": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 15.1,
+   "date": "2026-12-03T15:18:34",
+   "relecture": "2026-12-03T20:16:08",
+   "duree_relecture_s": 14.6,
+   "paires_avant_relecture": [
     {
      "personne": 2203771,
      "objet": 240798,
      "label": "proche"
     }
    ],
-   "commentaire": "",
-   "duree_s": 15.1,
-   "date": "2026-12-03T15:18:34"
+   "statut_avant_relecture": "annotee"
   },
   "000000520427": {
    "statut": "annotee",
@@ -10219,7 +11420,17 @@
    ],
    "commentaire": "",
    "duree_s": 14.1,
-   "date": "2026-12-03T15:18:48"
+   "date": "2026-12-03T15:18:48",
+   "relecture": "2026-12-03T20:14:09",
+   "duree_relecture_s": 12.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 1209346,
+     "objet": 127231,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000320129": {
    "statut": "annotee",
@@ -10429,7 +11640,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.4,
-   "date": "2026-12-03T15:20:13"
+   "date": "2026-12-03T15:20:13",
+   "relecture": "2026-12-03T20:02:00",
+   "duree_relecture_s": 1.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 254563,
+     "objet": 125242,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000493742": {
    "statut": "annotee",
@@ -10595,8 +11816,14 @@
    "date": "2026-12-03T15:21:29"
   },
   "000000474054": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 18.2,
+   "date": "2026-12-03T15:21:47",
+   "relecture": "2026-12-03T20:18:41",
+   "duree_relecture_s": 13.6,
+   "paires_avant_relecture": [
     {
      "personne": 208188,
      "objet": 640711,
@@ -10613,9 +11840,7 @@
      "label": "incertain"
     }
    ],
-   "commentaire": "",
-   "duree_s": 18.2,
-   "date": "2026-12-03T15:21:47"
+   "statut_avant_relecture": "annotee"
   },
   "000000575589": {
    "statut": "annotee",
@@ -11262,7 +12487,42 @@
    ],
    "commentaire": "",
    "duree_s": 29.7,
-   "date": "2026-12-03T15:26:48"
+   "date": "2026-12-03T15:26:48",
+   "relecture": "2026-12-03T20:24:29",
+   "duree_relecture_s": 16.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 205721,
+     "objet": 643592,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 209256,
+     "objet": 1475219,
+     "label": "sur_arret"
+    },
+    {
+     "personne": 231928,
+     "objet": 1477874,
+     "label": "incertain"
+    },
+    {
+     "personne": 1237317,
+     "objet": 1767340,
+     "label": "incertain"
+    },
+    {
+     "personne": 1237317,
+     "objet": 1764979,
+     "label": "incertain"
+    },
+    {
+     "personne": 1237317,
+     "objet": 1475330,
+     "label": "incertain"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000385280": {
    "statut": "annotee",
@@ -11288,7 +12548,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.8,
-   "date": "2026-12-03T15:26:54"
+   "date": "2026-12-03T15:26:54",
+   "relecture": "2026-12-03T20:26:38",
+   "duree_relecture_s": 3.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 465102,
+     "objet": 640522,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000321716": {
    "statut": "annotee",
@@ -11499,7 +12769,17 @@
    ],
    "commentaire": "",
    "duree_s": 4.0,
-   "date": "2026-12-03T15:28:03"
+   "date": "2026-12-03T15:28:03",
+   "relecture": "2026-12-03T20:01:54",
+   "duree_relecture_s": 2.1,
+   "paires_avant_relecture": [
+    {
+     "personne": 470232,
+     "objet": 639635,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000565438": {
    "statut": "annotee",
@@ -11930,7 +13210,22 @@
    ],
    "commentaire": "",
    "duree_s": 22.7,
-   "date": "2026-12-03T15:40:57"
+   "date": "2026-12-03T15:40:57",
+   "relecture": "2026-12-03T20:11:10",
+   "duree_relecture_s": 10.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 1226500,
+     "objet": 1190883,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1239296,
+     "objet": 343938,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000185950": {
    "statut": "annotee",
@@ -12288,7 +13583,22 @@
    ],
    "commentaire": "",
    "duree_s": 53.6,
-   "date": "2026-12-03T15:43:36"
+   "date": "2026-12-03T15:43:36",
+   "relecture": "2026-12-03T20:09:18",
+   "duree_relecture_s": 14.6,
+   "paires_avant_relecture": [
+    {
+     "personne": 474922,
+     "objet": 640849,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1246428,
+     "objet": 344151,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000378538": {
    "statut": "annotee",
@@ -12306,7 +13616,22 @@
    ],
    "commentaire": "",
    "duree_s": 8.9,
-   "date": "2026-12-03T15:43:44"
+   "date": "2026-12-03T15:43:44",
+   "relecture": "2026-12-03T20:13:46",
+   "duree_relecture_s": 4.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 223701,
+     "objet": 645034,
+     "label": "tient"
+    },
+    {
+     "personne": 196410,
+     "objet": 1860392,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000434380": {
    "statut": "annotee",
@@ -12388,7 +13713,32 @@
    ],
    "commentaire": "",
    "duree_s": 47.5,
-   "date": "2026-12-03T15:44:51"
+   "date": "2026-12-03T15:44:51",
+   "relecture": "2026-12-03T20:15:30",
+   "duree_relecture_s": 55.7,
+   "paires_avant_relecture": [
+    {
+     "personne": 217110,
+     "objet": 125875,
+     "label": "proche"
+    },
+    {
+     "personne": 225985,
+     "objet": 126740,
+     "label": "tient"
+    },
+    {
+     "personne": 228390,
+     "objet": 129711,
+     "label": "proche"
+    },
+    {
+     "personne": 1707172,
+     "objet": 130898,
+     "label": "incertain"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000527264": {
    "statut": "annotee",
@@ -12598,7 +13948,17 @@
    ],
    "commentaire": "",
    "duree_s": 8.1,
-   "date": "2026-12-03T15:45:58"
+   "date": "2026-12-03T15:45:58",
+   "relecture": "2026-12-03T20:03:20",
+   "duree_relecture_s": 4.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 184845,
+     "objet": 126810,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000419408": {
    "statut": "annotee",
@@ -12611,12 +13971,27 @@
     {
      "personne": 484207,
      "objet": 646394,
-     "label": "sur_arret"
+     "label": "tient"
     }
    ],
    "commentaire": "",
    "duree_s": 5.1,
-   "date": "2026-12-03T15:46:03"
+   "date": "2026-12-03T15:46:03",
+   "relecture": "2026-12-03T20:26:28",
+   "duree_relecture_s": 8.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 478920,
+     "objet": 640142,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 484207,
+     "objet": 646394,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000251663": {
    "statut": "annotee",
@@ -12911,7 +14286,22 @@
    ],
    "commentaire": "",
    "duree_s": 9.0,
-   "date": "2026-12-03T15:47:54"
+   "date": "2026-12-03T15:47:54",
+   "relecture": "2026-12-03T19:56:05",
+   "duree_relecture_s": 9.6,
+   "paires_avant_relecture": [
+    {
+     "personne": 184435,
+     "objet": 129542,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 225195,
+     "objet": 129542,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000037666": {
    "statut": "annotee",
@@ -13004,7 +14394,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.8,
-   "date": "2026-12-03T15:49:01"
+   "date": "2026-12-03T15:49:01",
+   "relecture": "2026-12-03T20:13:41",
+   "duree_relecture_s": 14.8,
+   "paires_avant_relecture": [
+    {
+     "personne": 449784,
+     "objet": 638874,
+     "label": "proche"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000426348": {
    "statut": "annotee",
@@ -13068,7 +14468,22 @@
    ],
    "commentaire": "",
    "duree_s": 16.7,
-   "date": "2026-12-03T15:49:33"
+   "date": "2026-12-03T15:49:33",
+   "relecture": "2026-12-03T20:21:03",
+   "duree_relecture_s": 16.3,
+   "paires_avant_relecture": [
+    {
+     "personne": 201866,
+     "objet": 1767520,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 1286243,
+     "objet": 1336433,
+     "label": "incertain"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000222648": {
    "statut": "annotee",
@@ -13089,12 +14504,22 @@
     {
      "personne": 197961,
      "objet": 126737,
-     "label": "sur_mouvement"
+     "label": "tient"
     }
    ],
    "commentaire": "",
    "duree_s": 8.0,
-   "date": "2026-12-03T15:49:43"
+   "date": "2026-12-03T15:49:43",
+   "relecture": "2026-12-03T19:55:43",
+   "duree_relecture_s": 10.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 197961,
+     "objet": 126737,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000297069": {
    "statut": "annotee",
@@ -13107,7 +14532,17 @@
    ],
    "commentaire": "",
    "duree_s": 2.0,
-   "date": "2026-12-03T15:49:45"
+   "date": "2026-12-03T15:49:45",
+   "relecture": "2026-12-03T20:03:38",
+   "duree_relecture_s": 18.0,
+   "paires_avant_relecture": [
+    {
+     "personne": 425174,
+     "objet": 641612,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000318543": {
    "statut": "annotee",
@@ -13151,7 +14586,22 @@
    ],
    "commentaire": "",
    "duree_s": 5.2,
-   "date": "2026-12-03T15:49:55"
+   "date": "2026-12-03T15:49:55",
+   "relecture": "2026-12-03T20:16:13",
+   "duree_relecture_s": 4.9,
+   "paires_avant_relecture": [
+    {
+     "personne": 1237881,
+     "objet": 129297,
+     "label": "tient"
+    },
+    {
+     "personne": 1237881,
+     "objet": 127546,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000415528": {
    "statut": "annotee",
@@ -13190,7 +14640,17 @@
    ],
    "commentaire": "",
    "duree_s": 2.3,
-   "date": "2026-12-03T15:50:04"
+   "date": "2026-12-03T15:50:04",
+   "relecture": "2026-12-03T20:12:57",
+   "duree_relecture_s": 5.0,
+   "paires_avant_relecture": [
+    {
+     "personne": 444252,
+     "objet": 639842,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000198604": {
    "statut": "annotee",
@@ -13335,11 +14795,32 @@
    ],
    "commentaire": "",
    "duree_s": 15.5,
-   "date": "2026-12-03T15:50:51"
+   "date": "2026-12-03T15:50:51",
+   "relecture": "2026-12-03T20:09:04",
+   "duree_relecture_s": 18.7,
+   "paires_avant_relecture": [
+    {
+     "personne": 219497,
+     "objet": 130706,
+     "label": "sur_arret"
+    },
+    {
+     "personne": 228346,
+     "objet": 130395,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000538523": {
-   "statut": "annotee",
-   "paires": [
+   "statut": "inutilisable",
+   "paires": [],
+   "commentaire": "",
+   "duree_s": 23.8,
+   "date": "2026-12-03T15:51:15",
+   "relecture": "2026-12-03T20:12:29",
+   "duree_relecture_s": 8.2,
+   "paires_avant_relecture": [
     {
      "personne": 209719,
      "objet": 643838,
@@ -13351,9 +14832,7 @@
      "label": "sur_arret"
     }
    ],
-   "commentaire": "",
-   "duree_s": 23.8,
-   "date": "2026-12-03T15:51:15"
+   "statut_avant_relecture": "annotee"
   },
   "000000511571": {
    "statut": "annotee",
@@ -13802,7 +15281,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.9,
-   "date": "2026-12-03T15:54:11"
+   "date": "2026-12-03T15:54:11",
+   "relecture": "2026-12-03T20:27:11",
+   "duree_relecture_s": 3.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 1732081,
+     "objet": 639761,
+     "label": "sur_arret"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000489107": {
    "statut": "annotee",
@@ -13921,7 +15410,17 @@
    ],
    "commentaire": "",
    "duree_s": 3.5,
-   "date": "2026-12-03T15:55:23"
+   "date": "2026-12-03T15:55:23",
+   "relecture": "2026-12-03T20:07:54",
+   "duree_relecture_s": 19.4,
+   "paires_avant_relecture": [
+    {
+     "personne": 258342,
+     "objet": 129969,
+     "label": "tient"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000349860": {
    "statut": "annotee",
@@ -14713,7 +16212,22 @@
    ],
    "commentaire": "",
    "duree_s": 19.3,
-   "date": "2026-12-03T16:02:42"
+   "date": "2026-12-03T16:02:42",
+   "relecture": "2026-12-03T20:10:59",
+   "duree_relecture_s": 14.2,
+   "paires_avant_relecture": [
+    {
+     "personne": 201781,
+     "objet": 1860771,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 220110,
+     "objet": 1861657,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000549639": {
    "statut": "annotee",
@@ -14803,7 +16317,27 @@
    ],
    "commentaire": "",
    "duree_s": 28.1,
-   "date": "2026-12-03T16:03:34"
+   "date": "2026-12-03T16:03:34",
+   "relecture": "2026-12-03T20:08:45",
+   "duree_relecture_s": 9.5,
+   "paires_avant_relecture": [
+    {
+     "personne": 1219403,
+     "objet": 1334412,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 188303,
+     "objet": 127931,
+     "label": "sur_mouvement"
+    },
+    {
+     "personne": 188200,
+     "objet": 126156,
+     "label": "sur_mouvement"
+    }
+   ],
+   "statut_avant_relecture": "annotee"
   },
   "000000033861": {
    "statut": "inutilisable",

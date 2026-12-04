@@ -43,6 +43,8 @@ Le doute entre `sur_mouvement` et `sur_arret` n'a pas d'importance pour l'entra�
 - Skateboard : au moins un pied est posé sur la planche et la personne est en position de rouler (y compris en
   poussant avec l'autre pied). Pendant une figure, la planche sous les pieds ou juste en dessous compte comme
   `sur_mouvement`.
+- Personne assise **à côté** de sa planche (banc, marche, trottoir), les pieds posés dessus : elle doit se lever
+  pour rouler, elle se comporte comme un piéton : `proche`. Assise **sur** la planche : `sur_arret`.
 - Passager d'un vélo (porte-bagage, siège enfant) : `sur_mouvement` ou `sur_arret`, comme le conducteur.
 
 **Être « à pied » avec l'objet**
@@ -58,6 +60,10 @@ Le doute entre `sur_mouvement` et `sur_arret` n'a pas d'importance pour l'entra�
 - Une personne partiellement visible (par exemple seulement les jambes) s'annote si la relation est lisible.
 - Si on ne voit pas assez la personne ou l'objet pour juger, on met `incertain` plutôt que de deviner.
 - Les annotations COCO de foule (`iscrowd`) et les objets minuscules sans relation lisible sont ignorés.
+- **Seuils de taille** : les paires dont la personne fait moins de 50 px de haut, ou l'objet moins de 20 px
+  (racine de l'aire de sa boîte), sont ignorées à l'entraînement et à l'évaluation (`train_v2.py`). Sur la
+  première annotation, 52 % des relations avec une personne de moins de 50 px étaient `incertain`, et le modèle
+  n'en classait correctement que 32 %. Inutile de passer du temps à les annoter.
 
 **Plusieurs paires**
 

@@ -246,11 +246,15 @@ def plot_confusions(metrics, method, path, title_suffix=""):
 
 # ----------------------------------------------------------------------------- entraînement
 
-def fit(train, val, config, verbose=True):
+def fit(train, val, config, verbose=True, targets_fn=None, eval_fn=None, select="TP_f1_global",
+        log_prefixes=('BP_acc', 'TP_acc', 'BP_f1', 'TP_f1')):
     """
-    Entraîne une tête HOI sur `train` et garde les poids de l'epoch au meilleur F1 macro TP sur `val`.
+    Entraîne une tête HOI sur `train` et garde les poids de l'epoch au meilleur `select` sur `val`
+    (F1 macro TP par défaut). targets_fn / eval_fn : cibles et évaluation (par défaut celles du dataset v1).
     Renvoie (tête avec les meilleurs poids, métriques val de la meilleure epoch, historique par epoch).
     """
+    targets_fn = targets_fn or targets_of
+    eval_fn = eval_fn or evaluate
     head = make_head(config)
     if config['weight_decay'] > 0:
         optimizer = torch.optim.AdamW(head.parameters(), lr=config['learning_rate'], weight_decay=config['weight_decay'])
@@ -271,25 +275,26 @@ def fit(train, val, config, verbose=True):
         for b in range(0, len(trainable), config['batch_size']):
             batch = trainable[b:b + config['batch_size']]
             logits = torch.cat([head_forward(head, augment(r, config)) for r in batch])
-            labels = torch.cat([targets_of(r) for r in batch])
+            labels = torch.cat([targets_fn(r) for r in batch])
+            if (labels == -100).all():  # que des relations ignorées (incertain) : rien à apprendre
+                continue
             loss = criterion(logits, labels)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
             train_losses.append(loss.item())
 
-        m = evaluate(head, val, val_criterion)
+        m = eval_fn(head, val, val_criterion)
         row = {'epoch': epoch, 'train_loss': float(np.mean(train_losses)), 'val_loss': m['loss'],
-               **{k: v for k, v in m.items() if k.startswith(('BP_acc', 'TP_acc', 'BP_f1', 'TP_f1'))},
+               **{k: v for k, v in m.items() if k.startswith(log_prefixes)},
                'epoch_time': time.time() - start}
         history.append(row)
-        if best is None or m['TP_f1_global'] > best['TP_f1_global']:
+        if best is None or m[select] > best[select]:
             best = {'epoch': epoch, **m}
             best_state = copy.deepcopy(head.state_dict())
         if verbose and (epoch % 10 == 0 or epoch == config['num_epochs'] - 1):
             print(f"epoch {epoch:3d}  train {row['train_loss']:.3f}  val {row['val_loss']:.3f}  "
-                  f"BP acc {m['BP_acc_global']:.3f}  TP acc {m['TP_acc_global']:.3f}  "
-                  f"TP F1 {m['TP_f1_global']:.3f}  ({row['epoch_time']:.1f}s)")
+                  f"{select} {m[select]:.3f}  ({row['epoch_time']:.1f}s)", flush=True)
 
     head.load_state_dict(best_state)
     return head, best, history

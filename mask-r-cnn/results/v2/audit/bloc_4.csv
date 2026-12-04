@@ -1,0 +1,89 @@
+priorite,score,image_id,note
+2,0.9993601441383362,000000325042,P1–? sans relation annotée ; modèle : using 100%
+2,0.9998167157173157,000000535483,P1–? sans relation annotée ; modèle : using 100%
+1,0.9787796139717102,000000049371,P1–V1 annotée sur_mouvement (using) ; modèle : passif 98%
+2,0.9235307574272156,000000049371,?–V1 sans relation annotée ; modèle : passif 92%
+2,0.7990313768386841,000000065245,P8–? sans relation annotée ; modèle : passif 80%
+1,0.9060036540031433,000000317320,P1–V1 annotée sur_mouvement (using) ; modèle : passif 91%
+2,0.9869605302810669,000000219300,P1–? sans relation annotée ; modèle : using 99%
+2,0.8729057908058167,000000055629,?–V1 sans relation annotée ; modèle : passif 87%
+3,0.0,000000101070,P3–V2 annotée incertain (paire non détectée par Mask R-CNN)
+3,0.0,000000101070,P5–V2 annotée incertain (paire non détectée par Mask R-CNN)
+3,0.0,000000250991,P4–V4 annotée incertain (paire non détectée par Mask R-CNN)
+1,0.9992853999137878,000000482810,P1–V1 annotée sur_mouvement (using) ; modèle : passif 100%
+2,0.9729788303375244,000000020962,?–V1 sans relation annotée ; modèle : using 97%
+2,0.7789011597633362,000000211863,P1–V1 sans relation annotée ; modèle : passif 78%
+3,0.9998503923416138,000000203124,P2–V2 annotée incertain ; modèle : using 100%
+2,0.9994003772735596,000000239457,P1–V1 sans relation annotée ; modèle : using 100%
+2,0.9973806738853455,000000239457,P3–V3 sans relation annotée ; modèle : using 100%
+3,0.0,000000414828,P7–V5 annotée incertain (paire non détectée par Mask R-CNN)
+2,0.9017466306686401,000000414828,P2–V1 sans relation annotée ; modèle : passif 90%
+2,0.9967073202133179,000000326108,P2–? sans relation annotée ; modèle : passif 100%
+2,0.8610711097717285,000000326108,P1–V2 sans relation annotée ; modèle : passif 86%
+2,0.909564733505249,000000133403,P1–? sans relation annotée ; modèle : passif 91%
+2,0.7996746897697449,000000034815,P3–V1 sans relation annotée ; modèle : passif 80%
+2,0.9954919219017029,000000412151,P1–? sans relation annotée ; modèle : using 100%
+2,0.9998244643211365,000000053335,P1–V1 sans relation annotée ; modèle : passif 100%
+2,0.9982926249504089,000000053335,?–V1 sans relation annotée ; modèle : passif 100%
+2,0.9986831545829773,000000244504,P1–? sans relation annotée ; modèle : passif 100%
+3,0.0,000000136565,P10–V2 annotée incertain (paire non détectée par Mask R-CNN)
+2,0.9969648718833923,000000136565,P4–? sans relation annotée ; modèle : using 100%
+2,0.981172502040863,000000136565,?–? sans relation annotée ; modèle : using 98%
+2,0.9662242531776428,000000062761,P1–? sans relation annotée ; modèle : using 97%
+2,0.9963005781173706,000000265303,P2–? sans relation annotée ; modèle : using 100%
+2,0.8424397110939026,000000081443,P1–V1 sans relation annotée ; modèle : passif 84%
+2,0.825886070728302,000000081443,P1–V3 sans relation annotée ; modèle : using 83%
+2,0.9956088662147522,000000081443,P1–V9 sans relation annotée ; modèle : using 100%
+2,0.9962043166160583,000000081443,P1–? sans relation annotée ; modèle : using 100%
+2,0.9999958276748657,000000003412,P1–S2 sans relation annotée ; modèle : using 100%
+2,0.9936483502388,000000003412,P1–S3 sans relation annotée ; modèle : using 99%
+2,0.8461093306541443,000000003412,?–S3 sans relation annotée ; modèle : using 85%
+2,0.9983524084091187,000000003412,?–S2 sans relation annotée ; modèle : using 100%
+2,0.9362055063247681,000000003412,?–S3 sans relation annotée ; modèle : using 94%
+2,0.9982592463493347,000000050245,P1–S1 sans relation annotée ; modèle : using 100%
+2,0.9999994039535522,000000436056,P1–? sans relation annotée ; modèle : using 100%
+2,0.9997116923332214,000000024621,P2–? sans relation annotée ; modèle : using 100%
+2,0.9999946355819702,000000560343,?–S1 sans relation annotée ; modèle : using 100%
+2,0.8226292729377747,000000177919,P3–S1 sans relation annotée ; modèle : using 82%
+2,0.9999383687973022,000000177919,?–S1 sans relation annotée ; modèle : using 100%
+4,1.0464541588817156e-07,000000030198,P1–S1 annotée sur_arret (règle assis à côté) ; modèle : using 100%
+4,2.1991750145389233e-06,000000015597,P1–S1 annotée sur_arret (règle assis à côté) ; modèle : using 100%
+2,0.975975751876831,000000065350,P2–? sans relation annotée ; modèle : using 98%
+2,0.7114953994750977,000000065350,P1–S2 sans relation annotée ; modèle : using 71%
+2,0.9943922162055969,000000065350,P1–V1 sans relation annotée ; modèle : passif 99%
+2,0.9999384880065918,000000065350,P3–? sans relation annotée ; modèle : using 100%
+2,0.9999978542327881,000000341942,P1–? sans relation annotée ; modèle : using 100%
+2,0.9830727577209473,000000385779,P1–V1 sans relation annotée ; modèle : using 98%
+4,6.3341269729289e-11,000000336576,P1–S1 annotée sur_arret (règle assis à côté) ; modèle : using 100%
+2,0.9999443292617798,000000208311,?–S1 sans relation annotée ; modèle : using 100%
+2,0.9803850650787354,000000216021,P1–? sans relation annotée ; modèle : using 98%
+1,0.9704797863960266,000000521999,P1–S1 annotée sur_mouvement (using) ; modèle : passif 97%
+2,0.7728335857391357,000000521999,?–S1 sans relation annotée ; modèle : passif 77%
+4,1.0495244673336401e-09,000000191098,P1–S1 annotée sur_arret (règle assis à côté) ; modèle : using 100%
+2,0.9999768733978271,000000524844,P1–? sans relation annotée ; modèle : using 100%
+4,6.3335689232287e-14,000000495252,P1–S1 annotée sur_arret (règle assis à côté) ; modèle : using 100%
+2,0.9870342016220093,000000072156,P7–V2 sans relation annotée ; modèle : using 99%
+2,0.9976615905761719,000000072156,P3–V2 sans relation annotée ; modèle : using 100%
+2,1.0,000000072156,?–S1 sans relation annotée ; modèle : using 100%
+3,0.0,000000175370,P2–V1 annotée incertain (paire non détectée par Mask R-CNN)
+2,0.9388840794563293,000000465911,P1–V1 sans relation annotée ; modèle : using 94%
+2,0.985282301902771,000000535580,P1–? sans relation annotée ; modèle : using 99%
+4,1.243843996689975e-07,000000335395,P1–S1 annotée sur_arret (règle assis à côté) ; modèle : using 100%
+2,0.9785152673721313,000000455393,P1–V1 sans relation annotée ; modèle : using 98%
+2,0.9999992847442627,000000095752,P1–? sans relation annotée ; modèle : using 100%
+2,0.9961056113243103,000000028654,P1–V2 sans relation annotée ; modèle : using 100%
+2,0.9126890301704407,000000028654,P1–V3 sans relation annotée ; modèle : using 91%
+2,0.9356549382209778,000000028654,P1–V1 sans relation annotée ; modèle : using 94%
+2,0.7918374538421631,000000225124,P2–S1 sans relation annotée ; modèle : using 79%
+2,0.9998061060905457,000000129648,?–S4 sans relation annotée ; modèle : using 100%
+4,1.9178426668986504e-07,000000531299,P1–S1 annotée sur_arret (règle assis à côté) ; modèle : using 100%
+4,0.4038054049015045,000000494959,P3–S3 annotée sur_arret (règle assis à côté) ; modèle : using 59%
+2,0.9527044296264648,000000494959,P1–S3 sans relation annotée ; modèle : passif 95%
+2,0.8850971460342407,000000494959,P1–S2 sans relation annotée ; modèle : passif 89%
+2,0.9674458503723145,000000494959,P2–S3 sans relation annotée ; modèle : passif 97%
+3,0.0,000000322934,P5–S3 annotée incertain (paire non détectée par Mask R-CNN)
+1,0.9999818801879883,000000304180,P1–S1 annotée tient (passif) ; modèle : using 100%
+1,0.8583351969718933,000000305423,P1–S1 annotée tient (passif) ; modèle : using 86%
+1,0.9216715097427368,000000383768,P1–S1 annotée tient (passif) ; modèle : using 92%
+2,0.9425626993179321,000000378538,P2–S1 sans relation annotée ; modèle : passif 94%
+1,0.8099485039710999,000000277406,P1–S1 annotée tient (passif) ; modèle : using 81%

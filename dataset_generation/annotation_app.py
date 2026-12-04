@@ -11,6 +11,7 @@ Usage (depuis la racine du repo) :
     python dataset_generation/annotation_app.py                    # images v1, les plus suspectes de l'audit d'abord
     python dataset_generation/annotation_app.py --source skipfile  # images écartées en v1
     python dataset_generation/annotation_app.py --controle 100     # réannotation à l'aveugle (mesure de cohérence)
+    python dataset_generation/annotation_app.py --liste relecture.csv  # relecture d'une liste d'images (image_id, note)
 puis ouvrir http://127.0.0.1:7860
 """
 import argparse
@@ -159,6 +160,9 @@ def draw_pair(img, p, o):
 
 def build_queue(args, subset, done_main):
     rng = random.Random(args.seed)
+    if args.liste:
+        ids = pd.read_csv(args.liste, dtype={"image_id": str})["image_id"]
+        return [k for k in dict.fromkeys(ids) if k in subset]
     if args.controle:
         ids = sorted(k for k, v in done_main.items() if v["statut"] == "annotee")
         rng.shuffle(ids)
@@ -184,6 +188,8 @@ def main():
     parser.add_argument("--source", choices=["v1", "skipfile", "tout"], default="v1")
     parser.add_argument("--controle", type=int, default=0,
                         help="réannote N images déjà annotées, sans afficher la première annotation")
+    parser.add_argument("--liste", help="CSV (colonnes image_id et, facultatif, note) : relecture de ces images, "
+                                        "dans l'ordre du fichier ; la note s'affiche avec l'image")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--port", type=int, default=7860)
     args = parser.parse_args()
@@ -199,8 +205,15 @@ def main():
     queue = build_queue(args, subset, load_json(main_path, empty)["images"])
     if not queue:
         sys.exit("aucune image à annoter")
-    # reprendre à la première image pas encore traitée
-    start = next((i for i, k in enumerate(queue) if k not in store["images"]), len(queue) - 1)
+    notes = {}
+    if args.liste:
+        df = pd.read_csv(args.liste, dtype={"image_id": str})
+        if "note" in df:
+            for k, n in zip(df["image_id"], df["note"]):
+                notes.setdefault(k, []).append(str(n))
+    # reprendre à la première image pas encore traitée (en relecture : pas encore relue)
+    done = (lambda k: "relecture" in store["images"].get(k, {})) if args.liste else (lambda k: k in store["images"])
+    start = next((i for i, k in enumerate(queue) if not done(k)), len(queue) - 1)
 
     def view(idx):
         """Tout ce qu'il faut afficher pour l'image idx de la file."""
@@ -209,19 +222,21 @@ def main():
         insts = instances_of(entry)
         by_id = {i["id"]: i for i in insts}
         saved = store["images"].get(image_id, {})
-        hint = None if args.controle else v1_pair(image_id, entry, v1)
+        hint = None if (args.controle or args.liste) else v1_pair(image_id, entry, v1)
         pairs = [pq for pq in candidate_pairs(insts, saved.get("paires", []), hint)
                  if pq[0] in by_id and pq[1] in by_id]
         labels = {(s["personne"], s["objet"]): s["label"] for s in saved.get("paires", [])}
         img = Image.open(os.path.join(DATA, "raw_images", f"{image_id}.jpg"))
 
-        n_done = sum(k in store["images"] for k in queue)
+        n_done = sum(done(k) for k in queue)
         info = [f"**Image {idx + 1} / {len(queue)}** — `{image_id}` ({entry['source']}) — {n_done} déjà traitées"]
         if hint:
             names = f"{by_id[hint[0]]['nom']}–{by_id[hint[1]]['nom']}" if hint[0] in by_id and hint[1] in by_id else "?"
             info.append(f"Label v1 : *{hint[2]}* sur la paire {names} (ancienne définition, pour info)")
         if saved:
             info.append(f"Déjà enregistrée : **{saved['statut']}**")
+        for n in notes.get(image_id, []):
+            info.append(f"À revoir : {n}")
         if len(pairs) > N_SLOTS:
             info.append(f"{len(pairs)} paires plausibles, seules les {N_SLOTS} plus proches sont affichées")
         pairs = pairs[:N_SLOTS]
@@ -243,6 +258,7 @@ def main():
 
     def record(idx, pairs, t0, comment, statut, *labels):
         image_id = queue[idx]
+        previous = store["images"].get(image_id)
         store["images"][image_id] = {
             "statut": statut,
             "paires": [] if statut == "inutilisable" else
@@ -251,6 +267,13 @@ def main():
             "duree_s": round(time.time() - t0, 1),
             "date": datetime.datetime.now().isoformat(timespec="seconds"),
         }
+        if args.liste and previous:
+            # relecture : on garde la première annotation (durée, date, paires) pour mesurer les changements
+            entry = store["images"][image_id]
+            entry["relecture"], entry["duree_relecture_s"] = entry["date"], entry["duree_s"]
+            entry["duree_s"], entry["date"] = previous["duree_s"], previous["date"]
+            entry["paires_avant_relecture"] = previous.get("paires_avant_relecture", previous["paires"])
+            entry["statut_avant_relecture"] = previous.get("statut_avant_relecture", previous["statut"])
         save_json(out_path, store)
 
     def add_pair(idx, pairs, pname, oname, *labels):
