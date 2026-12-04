@@ -1,4 +1,15 @@
-# Détection d'interactions humain-objet (HOI) avec Mask R-CNN
+<p align="center">
+  <img src="docs/images/banner.png" alt="Détection d'interactions humain-objet (HOI) avec Mask R-CNN" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
+  <img src="https://img.shields.io/badge/PyTorch-2.15%20(CPU)-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch 2.15, CPU">
+  <img src="https://img.shields.io/badge/Docker-Dockerfile%20fourni-2496ED?logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/licence-MIT-green" alt="Licence MIT">
+</p>
+
+<h1 align="center">Détection d'interactions humain-objet (HOI) avec Mask R-CNN</h1>
 
 Extension de Mask R-CNN avec une tête de classification d'interactions : pour chaque paire
 (personne, vélo ou skateboard) détectée dans une image, le modèle prédit si la personne est **sur** l'objet
@@ -423,7 +434,7 @@ déployer la démo en ligne.
 ├── data/                     # annotations_v2.json (v2), dataset.json (v1)
 ├── model/                    # hoi_head_v2.pth + .json (3,5 Mo), hoi_head.pth (v1)
 ├── examples/                 # images d'exemple (COCO, licences CC)
-├── docs/                     # guide d'annotation, notes d'architecture, images du README, script du GIF
+├── docs/                     # guide d'annotation, notes d'architecture, images du README, scripts du GIF et de la bannière
 └── archive/                  # rapport de 2025, ancien pipeline, phase de perception Detectron2
 ```
 

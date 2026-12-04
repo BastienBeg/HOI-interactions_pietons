@@ -18,3 +18,6 @@ de sa source Flickr indiquée ci-dessous. Les images de `docs/images/` en sont d
 | `multi_216930.jpg` | scène à plusieurs relations (skateboards) | [000000216930](http://images.cocodataset.org/train2017/000000216930.jpg) | [Attribution-ShareAlike License](http://creativecommons.org/licenses/by-sa/2.0/) | [lien](http://farm5.staticflickr.com/4073/4886337019_438df8bdd3_z.jpg) |
 | `multi_351439.jpg` | scène à plusieurs relations (skateboards et vélo) | [000000351439](http://images.cocodataset.org/train2017/000000351439.jpg) | [Attribution License](http://creativecommons.org/licenses/by/2.0/) | [lien](http://farm8.staticflickr.com/7089/7180975941_fb20f99154_z.jpg) |
 | `multi_129648.jpg` | scène à plusieurs relations (skateboards) | [000000129648](http://images.cocodataset.org/train2017/000000129648.jpg) | [Attribution License](http://creativecommons.org/licenses/by/2.0/) | [lien](http://farm5.staticflickr.com/4141/5438252538_cd61f3cf7f_z.jpg) |
+
+La bannière du README (`docs/images/banner.png`, générée par `docs/make_banner.py`) reprend trois des images ci-dessus :
+`velo_using`, `skate_using` et `multi_351439`, avec leurs licences respectives.
