@@ -82,7 +82,7 @@ def load_records(config):
 
 def make_head(config):
     return HOIHead(dropout=config['dropout'], use_union=config['use_union'], use_masks=config['use_masks'],
-                   use_pose=config['use_pose'])
+                   use_pose=config['use_pose'], geom_only=config.get('geom_only', False))
 
 
 def prepare(records):

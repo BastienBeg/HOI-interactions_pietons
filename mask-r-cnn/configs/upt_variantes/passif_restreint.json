@@ -1,0 +1,32 @@
+{
+  "_commentaire": "Variante passif restreint : seulement tenir, porter, pousser, marcher avec, ramasser.",
+  "using": {
+    "bicycle": [
+      "ride",
+      "sit_on",
+      "straddle",
+      "hop_on"
+    ],
+    "skateboard": [
+      "ride",
+      "sit_on",
+      "stand_on",
+      "jump",
+      "grind",
+      "flip"
+    ]
+  },
+  "passif": {
+    "bicycle": [
+      "carry",
+      "hold",
+      "push",
+      "walk"
+    ],
+    "skateboard": [
+      "carry",
+      "hold",
+      "pick_up"
+    ]
+  }
+}

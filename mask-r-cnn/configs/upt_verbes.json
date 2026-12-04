@@ -1,0 +1,11 @@
+{
+  "_commentaire": "Correspondance verbes HICO-DET -> classes de notre tâche, pour la baseline UPT (zéro-shot). using = la personne est SUR l'objet ; passif = elle le tient, le pousse, le porte, marche avec ou est à côté (guide d'annotation). Les verbes absents de cette liste (ex. no_interaction, repair, wash...) sont ignorés. Table à valider : c'est un choix de notre part, pas une propriété d'UPT.",
+  "using": {
+    "bicycle": ["ride", "sit_on", "straddle", "hop_on"],
+    "skateboard": ["ride", "sit_on", "stand_on", "jump", "grind", "flip"]
+  },
+  "passif": {
+    "bicycle": ["carry", "hold", "push", "walk", "park", "inspect", "repair", "wash"],
+    "skateboard": ["carry", "hold", "pick_up"]
+  }
+}

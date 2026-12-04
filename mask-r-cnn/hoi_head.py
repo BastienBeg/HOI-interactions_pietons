@@ -27,34 +27,29 @@ def pose_features(kp, kp_found, h_boxes, o_boxes):
 
 class HOIHead(nn.Module):
     def __init__(self, geom_dim=14, hidden_dim=128, out_classes=3, dropout=0.0,
-                 use_union=False, use_masks=False, use_pose=False):
+                 use_union=False, use_masks=False, use_pose=False, geom_only=False):
         super().__init__()
         self.use_union, self.use_masks, self.use_pose = use_union, use_masks, use_pose
+        # geom_only : baseline sans l'image, seulement les features géométriques des boîtes
+        self.geom_only = geom_only
 
-        # Réduction CNN pour les features humains
-        self.human_cnn = nn.Sequential(
-            nn.Conv2d(256, 128, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.Conv2d(128, 32, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.Conv2d(32, 8, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.Flatten() # [8 * 49 = 392]
-        )
+        def reduction_cnn():
+            return nn.Sequential(
+                nn.Conv2d(256, 128, kernel_size=3, padding=1),
+                nn.ReLU(),
+                nn.Conv2d(128, 32, kernel_size=3, padding=1),
+                nn.ReLU(),
+                nn.Conv2d(32, 8, kernel_size=3, padding=1),
+                nn.ReLU(),
+                nn.Flatten()  # [8 * 49 = 392]
+            )
 
-        # Réduction CNN pour les features objets
-        self.object_cnn = nn.Sequential(
-            nn.Conv2d(256, 128, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.Conv2d(128, 32, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.Conv2d(32, 8, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.Flatten() # [8 * 49 = 392]
-        )
+        if not geom_only:
+            self.human_cnn = reduction_cnn()   # features de la personne
+            self.object_cnn = reduction_cnn()  # features de l'objet
 
         # Branches optionnelles (expériences A3), absentes par défaut : sans elles, mêmes poids qu'avant
-        in_dim = 392 + 392 + geom_dim
+        in_dim = geom_dim if geom_only else 392 + 392 + geom_dim
         if use_union:
             # features RoI de la boîte englobant la paire : le contexte entre la personne et l'objet
             self.union_cnn = nn.Sequential(
@@ -143,16 +138,6 @@ class HOIHead(nn.Module):
         """
         N_h, N_o = h_feats.shape[0], o_feats.shape[0]
 
-        # Réduction CNN → [N_h, 392] et [N_o, 392]
-        h_emb = self.human_cnn(h_feats)  # [N_h, 392]
-        o_emb = self.object_cnn(o_feats)  # [N_o, 392]
-
-        # Produit cartésien des embeddings : N_paires = N_h * N_o
-        h_emb_exp = h_emb.unsqueeze(1).expand(-1, N_o, -1)  # [N_h, N_o, 392]
-        o_emb_exp = o_emb.unsqueeze(0).expand(N_h, -1, -1)  # [N_h, N_o, 392]
-        h_emb_flat = h_emb_exp.reshape(-1, 392)
-        o_emb_flat = o_emb_exp.reshape(-1, 392)
-
         # Même produit cartésien pour les boxes
         h_boxes_exp = h_boxes.unsqueeze(1).expand(-1, N_o, -1)
         o_boxes_exp = o_boxes.unsqueeze(0).expand(N_h, -1, -1)
@@ -167,7 +152,14 @@ class HOIHead(nn.Module):
         geom_feats = self.compute_pair_geometry(h_boxes, o_boxes)  # [N_h * N_o, geom_dim]
 
         # Concaténer tout : [N_paires, 392 + 392 + geom_dim] = [N_paires, 798]
-        parts = [h_emb_flat, o_emb_flat, geom_feats]
+        parts = [geom_feats]
+        if not self.geom_only:
+            # Réduction CNN → [N_h, 392] et [N_o, 392], puis produit cartésien : N_paires = N_h * N_o
+            h_emb = self.human_cnn(h_feats)
+            o_emb = self.object_cnn(o_feats)
+            h_emb_flat = h_emb.unsqueeze(1).expand(-1, N_o, -1).reshape(-1, 392)
+            o_emb_flat = o_emb.unsqueeze(0).expand(N_h, -1, -1).reshape(-1, 392)
+            parts = [h_emb_flat, o_emb_flat, geom_feats]
         if self.use_union:
             parts.append(self.union_cnn(extra['union_feats']))
         if self.use_masks:

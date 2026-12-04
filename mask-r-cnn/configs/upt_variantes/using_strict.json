@@ -1,0 +1,32 @@
+{
+  "_commentaire": "Variante using strict : seulement les verbes sans ambiguïté « sur l'objet » (ride, sit_on, straddle, stand_on).",
+  "using": {
+    "bicycle": [
+      "ride",
+      "sit_on",
+      "straddle"
+    ],
+    "skateboard": [
+      "ride",
+      "sit_on",
+      "stand_on"
+    ]
+  },
+  "passif": {
+    "bicycle": [
+      "carry",
+      "hold",
+      "push",
+      "walk",
+      "park",
+      "inspect",
+      "repair",
+      "wash"
+    ],
+    "skateboard": [
+      "carry",
+      "hold",
+      "pick_up"
+    ]
+  }
+}

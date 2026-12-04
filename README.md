@@ -14,16 +14,16 @@ réalisé en binôme et encadré par Julien Moreau, enseignant-chercheur au labo
   <img src="docs/images/demo.gif" alt="Démo : image, détections Mask R-CNN, puis relations prédites" width="560">
 </p>
 
-| Vélo — using | Vélo — passif | Skateboard — using | Skateboard — passif |
+| Vélo - using | Vélo - passif | Skateboard - using | Skateboard - passif |
 |---|---|---|---|
 | ![](docs/images/velo_using.jpg) | ![](docs/images/velo_passif.jpg) | ![](docs/images/skate_using.jpg) | ![](docs/images/multi_351439.jpg) |
 
-| Plusieurs personnes, deux vélos | Deux relations de nature différente | Plusieurs skateboards |
-|---|---|---|
-| ![](docs/images/limite_choix_paire.jpg) | ![](docs/images/multi_216930.jpg) | ![](docs/images/multi_129648.jpg) |
+| Plusieurs personnes, deux vélos | Deux relations de nature différente | 
+|---|---|
+| ![](docs/images/limite_choix_paire.jpg) | ![](docs/images/multi_216930.jpg) |
 
 *Images exclues de l'entraînement du modèle final. Chaque relation prédite a sa couleur (personne et objet
-encadrés de la même couleur, étiquette « interaction — objet confiance ») ; les autres détections sont en gris.
+encadrés de la même couleur, étiquette « interaction - objet confiance ») ; les autres détections sont en gris.
 Ces images illustrent le fonctionnement, elles ne mesurent pas la performance (voir
 [Résultats](#résultats) et [Limites](#limites-et-pistes)). Sources et licences :
 [examples/ATTRIBUTIONS.md](examples/ATTRIBUTIONS.md).*
@@ -41,6 +41,9 @@ Ces images illustrent le fonctionnement, elles ne mesurent pas la performance (v
   entraîner la tête prend ensuite quelques secondes par epoch.
 - **Évaluation par relation** en validation croisée (5 blocs, 3 répétitions), avec une comparaison appariée à la
   tête de base : masques et pose apportent **+6,6 points de F1** sur les relations.
+- **Échelle de comparaison** : règles sans apprentissage, tête sur la géométrie seule, tête de base, puis une
+  référence externe (UPT, modèle publié évalué sans adaptation) : notre tête atteint un niveau proche de cette
+  référence, sans la dépasser (voir [la comparaison](#baselines-et-référence-externe-upt)).
 - **Démo** : script en ligne de commande et interface web Gradio, sur CPU, dans un conteneur Docker.
 
 ## Résultats
@@ -55,6 +58,10 @@ prédite une seule fois, par un modèle qui ne l'a pas vue (dans les 4 blocs d'e
   annotée avec la bonne classe. Une vraie relation que l'annotateur aurait oubliée compte comme une erreur : la
   précision est donc plutôt sous-estimée.
 - **F1 relations** : moyenne des F1 de *using* et de *passif*.
+- Les paires correctement prédites « aucune relation » ne sont **pas comptées** : elles sont très majoritaires, et
+  les compter ferait monter l'exactitude sans refléter la difficulté. « Aucune relation » intervient quand même :
+  prédire *using* ou *passif* à tort sur une paire sans relation baisse la précision, et classer « aucune relation »
+  une vraie relation baisse le rappel.
 - Les paires dont la personne fait moins de 50 px de haut ou l'objet moins de 20 px (racine de l'aire de la boîte)
   sont ignorées, à l'entraînement comme à l'évaluation : 144 relations sur 1236, trop petites pour juger
   ([détails](#annotation-et-dataset)). Les paires en double, c'est-à-dire la même personne ou le même objet
@@ -63,8 +70,8 @@ prédite une seule fois, par un modèle qui ne l'a pas vue (dans les 4 blocs d'e
 | Moyenne ± écart-type entre répétitions, en % | Tête de base | **+ masques + pose** | Écart |
 |---|---|---|---|
 | **F1 relations** | 62,2 ± 0,9 | **68,8 ± 1,1** | **+6,6** |
-| F1 relations — vélo | 58,8 ± 1,1 | 65,8 ± 1,3 | +7,0 |
-| F1 relations — skateboard | 63,2 ± 1,6 | 68,7 ± 1,2 | +5,5 |
+| F1 relations - vélo | 58,8 ± 1,1 | 65,8 ± 1,3 | +7,0 |
+| F1 relations - skateboard | 63,2 ± 1,6 | 68,7 ± 1,2 | +5,5 |
 | F1 *using* | 79,3 ± 0,7 | 84,0 ± 0,5 | +4,7 |
 | F1 *passif* | 45,1 ± 1,3 | 53,5 ± 2,4 | +8,4 |
 | Précision | 71,9 ± 0,5 | 78,4 ± 1,3 | +6,5 |
@@ -84,6 +91,55 @@ l'écart-type porte sur seulement 3 répétitions, ce qui reste une estimation g
   choisir l'epoch (epoch 14) ; 9 images de démonstration sont tenues à l'écart. Sa performance se lit dans le
   tableau ci-dessus (validation croisée) : les métriques de son propre jeu de validation servent à choisir
   l'epoch, elles sont optimistes.
+
+### Baselines et référence externe (UPT)
+
+Pour situer la tête apprise, on la compare à des points de départ simples, puis à une référence externe.
+[UPT](https://github.com/fredzzhang/upt) (Zhang et al., CVPR 2022) est un modèle de détection d'interactions publié,
+pré-entraîné sur HICO-DET ; nous l'avons évalué **sans aucun entraînement sur nos données**. Il prédit 117 verbes
+(*ride*, *hold*, *sit_on*...), qu'une table que nous avons écrite regroupe en *using* et *passif*
+([configs/upt_verbes.json](mask-r-cnn/configs/upt_verbes.json)). Mêmes 988 images, même appariement aux relations
+annotées, mêmes seuils de taille, mêmes doublons supprimés et même code de métriques pour toutes les lignes.
+
+| En % | F1 relations | vélo | skateboard | F1 *using* | F1 *passif* | précision | rappel |
+|---|---|---|---|---|---|---|---|
+| Toutes les paires détectées en *using* (sans apprentissage) | 20,0 | 14,3 | 25,7 | 40,1 | 0,0 | 25,5 | 75,0 |
+| *Using* si les boîtes se recouvrent (sans apprentissage) | 36,4 | 29,9 | 41,5 | 72,8 | 0,0 | 59,9 | 74,1 |
+| Tête sur la géométrie des boîtes seule | 53,4 | 46,5 | 56,9 | 74,7 | 32,0 | 59,9 | 72,0 |
+| Tête de base : image + géométrie | 62,2 | 58,8 | 63,2 | 79,3 | 45,1 | 71,9 | 73,5 |
+| **Notre tête + masques + pose** | **68,8** | 65,8 | 68,7 | 84,0 | 53,5 | 78,4 | 77,3 |
+| Notre tête + masques + pose, seuil réglé (0,4) | 68,9 | 66,0 | 69,0 | 84,0 | 53,9 | 77,8 | 77,9 |
+| *Référence externe* : UPT, seuil par défaut (0,2) | 67,4 | 57,7 | 75,7 | 81,8 | 53,0 | 82,2 | 71,2 |
+| *Référence externe* : UPT, meilleur seuil (0,05) | 71,2 | 64,2 | 76,3 | 81,9 | 60,5 | 79,7 | 75,6 |
+
+Les modèles entraînés sont en validation croisée (5 blocs, 3 répétitions) ; écarts-types dans
+[le détail](mask-r-cnn/results/v2/baseline_upt/README.md) (de 0,5 à 2,8 points selon la colonne). Les règles et UPT
+n'ont pas d'entraînement : une seule valeur. Les seuils « réglés » sont choisis sur les prédictions d'évaluation
+elles-mêmes, pour notre modèle comme pour UPT.
+
+- **Ce que la tête apprend.** Du recouvrement des boîtes (36,4) à la géométrie seule (53,4), puis à l'image (62,2),
+  puis aux masques et à la pose (68,8). Une règle sans apprentissage atteint déjà 72,8 de F1 *using* : la difficulté
+  est surtout *passif*, dont le F1 est nul pour les règles, de 32,0 avec la géométrie seule et de 53,5 pour notre
+  modèle.
+- **Le réglage du seuil ne change rien pour notre modèle** (68,9 contre 68,8) : il est déjà bien calibré.
+- **UPT, référence externe.** Notre tête atteint un niveau proche d'UPT utilisé sans adaptation, sans le dépasser :
+  67,4 à son seuil par défaut, 71,2 à son meilleur seuil, contre 68,8 à 68,9 pour nous (écart-type de 1,0 à 1,1).
+  Les forces sont différentes : UPT est nettement meilleur sur le skateboard (76,3 contre 69,0) et sur *passif*
+  (60,5 contre 53,9) ; notre modèle est meilleur sur *using* (84,0 contre 81,9) et sur le vélo (66,0 contre 64,2).
+- **Le résultat ne dépend pas de notre table de correspondance** : avec trois variantes (la principale, *using* réduit
+  à ride / sit_on / straddle / stand_on, *passif* réduit à carry / hold / push / walk / pick_up), le F1 d'UPT varie de
+  71,1 à 71,3 au meilleur seuil et de 66,7 à 67,4 à 0,2.
+- **Ce que cette comparaison ne dit pas.** UPT est entraîné sur un jeu de données bien plus grand que le nôtre et sur
+  d'autres définitions d'interactions ; il détecte avec DETR et non Mask R-CNN (92,6 % des relations ont une paire
+  détectée, contre 94,5 %). HICO-DET et COCO viennent tous deux de Flickr : un recouvrement avec nos images n'a pas
+  été vérifié (à confirmer). À l'inverse, la relecture de nos annotations s'est appuyée sur les désaccords de notre
+  propre modèle, ce qui l'avantage plutôt. Une comparaison à armes égales demanderait d'adapter UPT à nos données ;
+  nous ne l'avons pas fait (entraînement trop lourd sur CPU).
+
+Reproduction : [mask-r-cnn/baselines_simples.py](mask-r-cnn/baselines_simples.py) pour les règles,
+[mask-r-cnn/baseline_upt.py](mask-r-cnn/baseline_upt.py) pour UPT (instructions dans son en-tête ; le code et les
+poids d'UPT ne sont pas inclus dans le repo), `train_v2.py --config mask-r-cnn/configs/a3/geometrie_seule.json` pour
+la géométrie seule et `train_v2.py --sweep` pour le réglage du seuil.
 
 <details>
 <summary>Ce qui a été testé d'autre (sur les données de la v1)</summary>
@@ -123,12 +179,12 @@ les pieds au sol). Les chiffres ci-dessous portent sur cette tâche et **ne sont
 
 | | Accuracy | F1 macro (using, passif) |
 |---|---|---|
-| **TP — global** | **72,9 % ± 2,5** | **0,74 ± 0,03** |
-| TP — vélo | 61,9 % ± 1,8 | |
-| TP — skateboard | 80,2 % ± 3,7 | |
-| **BP — global** | **79,7 % ± 4,2** | **0,78 ± 0,04** |
-| BP — vélo | 71,3 % ± 5,4 | |
-| BP — skateboard | 85,3 % ± 3,7 | |
+| **TP - global** | **72,9 % ± 2,5** | **0,74 ± 0,03** |
+| TP - vélo | 61,9 % ± 1,8 | |
+| TP - skateboard | 80,2 % ± 3,7 | |
+| **BP - global** | **79,7 % ± 4,2** | **0,78 ± 0,04** |
+| BP - vélo | 71,3 % ± 5,4 | |
+| BP - skateboard | 85,3 % ± 3,7 | |
 | Paire annotée détectée par Mask R-CNN | 95,4 % ± 2,0 | |
 
 Les poids de cette version sont dans `model/hoi_head.pth` (run de référence, graine 42 : 70,5 % d'accuracy TP et
@@ -321,6 +377,10 @@ lit pour reconstruire le même modèle. L'outil d'annotation et la relecture son
 
 - **Classe *passif*** : c'est le point faible. F1 de 53,5 contre 84,0 pour *using*, avec seulement 230 relations
   *passif* dans le dataset ; précision et rappel de cette classe tournent autour de 54 %.
+- **Pas de supériorité démontrée sur un modèle publié** : UPT, utilisé sans adaptation, fait aussi bien que notre
+  modèle (F1 de 67,4 à 71,2 selon son seuil, contre 68,8 ; 68,9 avec un seuil réglé), et mieux sur le skateboard et
+  sur *passif* ([comparaison](#baselines-et-référence-externe-upt)). L'apport du travail est la tâche, le dataset et
+  l'évaluation, plus qu'un gain de performance sur l'état de l'art.
 - **Vélo plus difficile que skateboard** : F1 de 65,8 contre 68,7, et surtout 73,0 % d'exactitude sur les relations
   détectées contre 88,1 %. Distinguer un cycliste arrêté d'une personne qui pousse son vélo reste délicat.
 - **Détection** : 5,5 % des relations *using* ou *passif* (au-dessus des seuils de taille) ne sont pas détectées
@@ -337,7 +397,7 @@ lit pour reconstruire le même modèle. L'outil d'annotation et la relecture son
 |---|---|
 | ![](docs/images/skate_passif.jpg) | ![](docs/images/multi_129648.jpg) |
 
-Pistes : mesurer la cohérence de l'annotateur, annoter davantage d'exemples *passif*, fine-tuning partiel de Mask R-CNN
+Pistes : adapter UPT à nos données pour une comparaison à armes égales, mesurer la cohérence de l'annotateur, annoter davantage d'exemples *passif*, fine-tuning partiel de Mask R-CNN
 (les détections manquées et les fausses détections viennent de lui), évaluer la branche « boîte d'union », puis
 déployer la démo en ligne.
 
@@ -351,6 +411,8 @@ déployer la démo en ligne.
 │   ├── cache_v2.py           # pré-calcul des sorties des réseaux gelés (dataset v2)
 │   ├── train_v2.py           # entraînement, validation croisée, modèle final (dataset v2)
 │   ├── audit_v2.py           # liste de relecture des annotations
+│   ├── baselines_simples.py  # baselines sans apprentissage (toutes using, recouvrement des boîtes)
+│   ├── baseline_upt.py       # évaluation de UPT (modèle publié) sur nos données, sans entraînement
 │   ├── inference.py          # prédiction et affichage
 │   ├── demo.py, app.py       # démo en ligne de commande et interface Gradio
 │   ├── cache_features.py, cache_extra.py, train_head.py, run_seeds.py, cv_eval.py,
@@ -395,7 +457,11 @@ and a written guideline, then partly re-reviewed where a cross-validated model s
 Because the detectors are frozen, their outputs are cached once, which makes training the head fast on CPU.
 In 5-fold cross-validation (3 repetitions, per-relation evaluation), adding masks and pose to the baseline head
 improves the relation F1 from 62.2 to 68.8 (+6.6 points; +5.8, +8.6 and +5.3 over the three repetitions).
-The weakest class is *passive* (F1 53.5, 230 examples). A command-line demo and a Gradio web app run on CPU in
+The weakest class is *passive* (F1 53.5, 230 examples). A ladder of baselines (a box-overlap rule: 36.4; a head
+on box geometry only: 53.4; the image-based baseline head: 62.2) frames this gain. Used as-is, without any training on
+our data, UPT (a published model pre-trained on HICO-DET, with our verb-to-class mapping) reaches an F1 of 67.4 at its
+default threshold and 71.2 at the best threshold (tuned on these same images; tuning ours gives 68.9): comparable,
+with different strengths (UPT is better on skateboards and on the *passive* class). A command-line demo and a Gradio web app run on CPU in
 Docker (see *Démarrage rapide*).
 
 Semester research project at UTC, by Bastien Béghin and Oscar Letulier, supervised by Julien Moreau (Heudiasyc lab).

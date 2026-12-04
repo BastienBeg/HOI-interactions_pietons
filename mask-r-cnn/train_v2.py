@@ -122,20 +122,26 @@ def targets_v2(rec):
 # ----------------------------------------------------------------------------- évaluation
 
 @torch.no_grad()
-def predict_v2(head, records, criterion=None):
+def predict_v2(head, records, criterion=None, probs_of=None):
     """
     Lignes d'évaluation : une par relation annotée (gt = 1 ou 2, pred = classe de sa paire ou 0 si non détectée)
     et une par paire non appariée prédite using / passif (gt = 0, faux positif). Plus le détail des relations.
+    probs_of(rec) -> [N_paires, 3] permet d'évaluer un autre modèle que la tête HOI (baseline_upt.py) : la
+    classe prédite est l'argmax de ces valeurs, et head peut alors être None.
     """
-    head.eval()
+    if head is not None:
+        head.eval()
     rows, rows_raw, rels, losses = [], [], [], []
     for rec in records:
         probs = None
         if rec['has_pairs']:
-            logits = head_forward(head, rec)
-            if criterion is not None and (rec['targets'] != IGNORE).any():
-                losses.append(criterion(logits, rec['targets']).item())
-            probs = torch.softmax(logits, dim=1)
+            if probs_of is not None:
+                probs = probs_of(rec)
+            else:
+                logits = head_forward(head, rec)
+                if criterion is not None and (rec['targets'] != IGNORE).any():
+                    losses.append(criterion(logits, rec['targets']).item())
+                probs = torch.softmax(logits, dim=1)
             pred_raw = probs.argmax(dim=1)
             pred = pair_nms(rec['h_boxes'], rec['o_boxes'], probs, pred_raw)
         matched = set(k for k in rec['rel_idx'] if k != -1)
@@ -202,14 +208,14 @@ KEYS = ["F1_rel_global", "F1_rel_velo", "F1_rel_skate", "rappel_global", "precis
         "couverture_global"]
 
 
-def run(overrides, name, reps, folds, epochs):
+def run(overrides, name, reps, folds, epochs):  # noqa: C901
     """Entraîne et évalue les répétitions `reps` ; chaque répétition est enregistrée à part (rep{r}.json / .csv)."""
     config = dict(V2_CONFIG, **overrides, num_epochs=epochs)
     records = load_v2(config)
     out_dir = os.path.join(OUT_ROOT, name)
     os.makedirs(out_dir, exist_ok=True)
     for rep in reps:
-        rows, rows_raw, rel_rows, best_epochs = [], [], [], []
+        rows, rows_raw, rel_rows, best_epochs, saved_probs = [], [], [], [], {}
         for k, fold in enumerate(stratified_folds(records, folds, seed=100 + rep)):
             print(f"[{name}] répétition {rep}, bloc {k + 1}/{folds}", flush=True)
             held_out = set(fold)
@@ -220,7 +226,12 @@ def run(overrides, name, reps, folds, epochs):
             head, best, _ = fit(train, val, config, verbose=True, targets_fn=targets_v2, eval_fn=evaluate_v2,
                                 select="F1_rel_global", log_prefixes=('F1_rel', 'rappel', 'precision'))
             best_epochs.append(best['epoch'])
-            p = predict_v2(head, [records[i] for i in fold])
+            def probs_of(rec, head=head):  # mêmes probabilités que predict_v2, gardées pour régler le seuil
+                with torch.no_grad():
+                    pr = torch.softmax(head_forward(head, rec), dim=1)
+                saved_probs[rec['image_id']] = pr
+                return pr
+            p = predict_v2(head, [records[i] for i in fold], probs_of=probs_of)
             rows += p['rows']
             rows_raw += p['rows_raw']
             rel_rows += [dict(r, repetition=rep) for r in p['relations']]
@@ -235,6 +246,7 @@ def run(overrides, name, reps, folds, epochs):
             json.dump({'overrides': overrides, 'threads': torch.get_num_threads(), 'folds': folds,
                        'num_epochs': epochs, 'n_images': len(records), 'metrics': m}, f, indent=2)
         pd.DataFrame(rel_rows).round(4).to_csv(os.path.join(out_dir, f"rep{rep}.csv"), index=False)
+        torch.save(saved_probs, os.path.join(out_dir, f"probs_rep{rep}.pt"))
     merge(name)
 
 
@@ -279,6 +291,46 @@ def train_final(overrides, exclude, epochs, seed, weights_out):
     with open(os.path.join(out_dir, "metrics.json"), "w") as f:
         json.dump(summary, f, indent=2)
     print(f"epoch retenue {best['epoch']} : F1 relations val {best['F1_rel_global']:.3f}  -> {weights_out}")
+
+
+def sweep(name, taus=(0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)):
+    """
+    Règle le seuil de « not concerned » comme pour la baseline UPT : la paire est using / passif si la plus grande
+    des deux probabilités dépasse tau (sinon not concerned). tau est choisi sur les prédictions de validation
+    croisée elles-mêmes (donc légèrement optimiste, comme pour UPT). Écrit results/v2/cv/<name>/seuils.json.
+    """
+    config = dict(V2_CONFIG)
+    records = load_v2(config)
+    out_dir = os.path.join(OUT_ROOT, name)
+    files = sorted(glob.glob(os.path.join(out_dir, "probs_rep*.pt")))
+    stored = [torch.load(f) for f in files]
+    result = {}
+    for tau in (None, *taus):
+        per_rep = []
+        for probs in stored:
+            recs = records  # toutes les images : celles sans paire détectée n'ont pas de probabilités mais comptent
+            if tau is None:
+                probs_of = lambda r, probs=probs: probs[r['image_id']]  # noqa: E731  (argmax habituel)
+            else:
+                probs_of = lambda r, probs=probs, tau=tau: torch.cat(  # noqa: E731
+                    [torch.full_like(probs[r['image_id']][:, :1], tau), probs[r['image_id']][:, 1:]], dim=1)
+            per_rep.append(metrics_v2(predict_v2(None, recs, probs_of=probs_of)))
+        if tau is None:  # contrôle : l'argmax doit retrouver les métriques enregistrées par la validation croisée
+            for r, m in enumerate(per_rep):
+                with open(os.path.join(out_dir, f"rep{r}.json")) as f:
+                    ref = json.load(f)['metrics']
+                assert abs(m['F1_rel_global'] - ref['F1_rel_global']) < 1e-9, (name, r)
+        agg = {k: [m[k] for m in per_rep] for k in KEYS}
+        result['argmax' if tau is None else str(tau)] = {
+            'mean': {k: statistics.mean(v) for k, v in agg.items()},
+            'std': {k: statistics.stdev(v) if len(v) > 1 else 0.0 for k, v in agg.items()}}
+        r = result['argmax' if tau is None else str(tau)]['mean']
+        print(f"{name} {'argmax' if tau is None else 'tau ' + str(tau):9s} F1 {r['F1_rel_global']:.3f}  "
+              f"précision {r['precision_global']:.3f}  rappel {r['rappel_global']:.3f}")
+    best = max((k for k in result if k != 'argmax'), key=lambda k: result[k]['mean']['F1_rel_global'])
+    with open(os.path.join(out_dir, "seuils.json"), "w") as f:
+        json.dump({'repetitions': len(stored), 'meilleur_seuil': best, 'seuils': result}, f, indent=1)
+    print(f"meilleur seuil : {best}")
 
 
 def merge(name):
@@ -339,6 +391,8 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--compare", action="store_true")
+    parser.add_argument("--name", help="nom du dossier de résultats (défaut : nom du fichier --config)")
+    parser.add_argument("--sweep", metavar="NOM", help="règle le seuil de not concerned sur les probabilités de NOM")
     parser.add_argument("--final", action="store_true",
                         help="entraîne le modèle final (poids dans --weights-out) au lieu de la validation croisée")
     parser.add_argument("--exclude", help="JSON {\"images\": [...]} : images exclues de l'entraînement final")
@@ -350,6 +404,8 @@ if __name__ == "__main__":
         exclude = set(json.load(open(args.exclude))["images"]) if args.exclude else set()
         torch.set_num_threads(args.threads)
         train_final(overrides, exclude, args.epochs, args.seed, args.weights_out)
+    elif args.sweep:
+        sweep(args.sweep)
     elif args.compare:
         compare()
     else:
@@ -358,6 +414,6 @@ if __name__ == "__main__":
             with open(args.config) as f:
                 overrides = json.load(f)
         torch.set_num_threads(args.threads)
-        name = os.path.splitext(os.path.basename(args.config))[0] if args.config else "baseline"
+        name = args.name or (os.path.splitext(os.path.basename(args.config))[0] if args.config else "baseline")
         reps = [args.rep] if args.rep >= 0 else list(range(args.repeats))
         run(overrides, name, reps, args.folds, args.epochs)
