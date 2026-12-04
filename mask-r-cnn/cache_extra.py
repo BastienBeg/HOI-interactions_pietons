@@ -20,32 +20,13 @@ import time
 
 import torch
 from torchvision.models.detection import KeypointRCNN_ResNet50_FPN_Weights, keypointrcnn_resnet50_fpn
-from torchvision.ops import box_iou
 from tqdm import tqdm
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from custom_dl import HOIDataset  # noqa: E402
-from mask_rcnn import MaskRCNNWithHOI  # noqa: E402
+from mask_rcnn import MaskRCNNWithHOI, match_keypoints  # noqa: E402
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-
-def match_keypoints(person_boxes, kp_out, size):
-    """Keypoints de chaque personne de Mask R-CNN : détection de Keypoint R-CNN de meilleure IoU (> 0,5)."""
-    h, w = size
-    kp = torch.zeros(len(person_boxes), 17, 3)
-    found = torch.zeros(len(person_boxes), dtype=torch.bool)
-    if len(person_boxes) and len(kp_out['boxes']):
-        iou = box_iou(person_boxes, kp_out['boxes'])
-        best, j = iou.max(dim=1)
-        for i in range(len(person_boxes)):
-            if best[i] > 0.5:
-                pts = kp_out['keypoints'][j[i]]
-                kp[i, :, 0] = pts[:, 0] / w
-                kp[i, :, 1] = pts[:, 1] / h
-                kp[i, :, 2] = kp_out['keypoints_scores'][j[i]]
-                found[i] = True
-    return kp, found
 
 
 def main():

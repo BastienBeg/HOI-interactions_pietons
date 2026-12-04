@@ -1,0 +1,5 @@
+{
+  "commentaire": "Images de démonstration (README, examples/) : exclues de l'entraînement du modèle final pour rester inédites. 000000216930, 000000351439 et 000000129648 : scènes annotées avec plusieurs relations (using et passif), licence CC BY ou BY-SA, choisies sur ces critères avant toute prédiction du modèle.",
+  "images": ["000000294379", "000000174304", "000000458955", "000000268617", "000000034815", "000000337488",
+             "000000216930", "000000351439", "000000129648"]
+}

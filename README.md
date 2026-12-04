@@ -1,52 +1,127 @@
 # Détection d'interactions humain-objet (HOI) avec Mask R-CNN
 
 Extension de Mask R-CNN avec une tête de classification d'interactions : pour chaque paire
-(personne, vélo ou skateboard) détectée dans une image, le modèle prédit si la personne
-**utilise** l'objet (*using* : roule dessus), l'a **avec elle sans l'utiliser** (*passif* : le pousse,
-le porte, est à côté) ou **n'est pas concernée** par cet objet.
-Le modèle est entraîné sur un dataset de **1033 images annotées par nos soins** à partir de MS-COCO.
+(personne, vélo ou skateboard) détectée dans une image, le modèle prédit si la personne est **sur** l'objet
+(*using* : elle roule, ou elle est assise ou à califourchon dessus), **à pied avec lui ou à côté**
+(*passif* : elle le tient, le pousse, le porte) ou **sans relation** avec lui. Le modèle donne **toutes les
+relations** d'une image, pas seulement une paire principale.
+Il est entraîné sur un dataset de **988 images et 1236 relations annotées par nos soins** à partir de MS-COCO.
 
 Projet de recherche d'un semestre (TX) à l'UTC (Université de Technologie de Compiègne),
 réalisé en binôme et encadré par Julien Moreau, enseignant-chercheur au laboratoire Heudiasyc.
 
 <p align="center">
-  <img src="docs/images/demo.gif" alt="Démo : image, détections Mask R-CNN, puis paire principale et interaction prédite" width="560">
+  <img src="docs/images/demo.gif" alt="Démo : image, détections Mask R-CNN, puis relations prédites" width="560">
 </p>
 
 | Vélo — using | Vélo — passif | Skateboard — using | Skateboard — passif |
 |---|---|---|---|
-| ![](docs/images/velo_using.jpg) | ![](docs/images/velo_passif.jpg) | ![](docs/images/skate_using.jpg) | ![](docs/images/skate_passif.jpg) |
+| ![](docs/images/velo_using.jpg) | ![](docs/images/velo_passif.jpg) | ![](docs/images/skate_using.jpg) | ![](docs/images/multi_351439.jpg) |
 
-*Images du jeu de test (jamais vues pendant l'entraînement). En bleu la personne, en orange l'objet de la
-paire principale ; en gris les autres détections. Sources et licences : [examples/ATTRIBUTIONS.md](examples/ATTRIBUTIONS.md).*
+| Plusieurs personnes, deux vélos | Deux relations de nature différente | Plusieurs skateboards |
+|---|---|---|
+| ![](docs/images/limite_choix_paire.jpg) | ![](docs/images/multi_216930.jpg) | ![](docs/images/multi_129648.jpg) |
+
+*Images exclues de l'entraînement du modèle final. Chaque relation prédite a sa couleur (personne et objet
+encadrés de la même couleur, étiquette « interaction — objet confiance ») ; les autres détections sont en gris.
+Ces images illustrent le fonctionnement, elles ne mesurent pas la performance (voir
+[Résultats](#résultats) et [Limites](#limites-et-pistes)). Sources et licences :
+[examples/ATTRIBUTIONS.md](examples/ATTRIBUTIONS.md).*
 
 ## Points clés
 
-- **Dataset construit de zéro** : outil d'annotation interactif (sélection des masques COCO + label d'interaction),
-  1033 images annotées, format JSON léger (masques compressés, images retéléchargées depuis COCO).
-- **Architecture** : Mask R-CNN R50-FPN pré-entraîné et gelé ; tête HOI (≈ 771 k paramètres) qui fusionne
-  les features visuelles RoIAlign de la personne et de l'objet avec 14 features géométriques de la paire.
-- **Entraînement sur CPU** : Mask R-CNN étant gelé, ses sorties sont calculées une seule fois et mises en cache ;
-  l'entraînement de la tête prend ensuite ~4 s par epoch sur CPU (contre ~107 s par epoch sur GPU avec
-  l'ancien pipeline de bout en bout).
-- **Évaluation rigoureuse** : split stratifié train / val / test, choix de l'epoch sur la validation,
-  résultats sur le test, moyenne et écart-type sur 5 graines.
+- **Dataset construit de zéro** : outil d'annotation interactif ([dataset_generation/](dataset_generation/)),
+  guide d'annotation écrit ([docs/guide_annotation.md](docs/guide_annotation.md)), **toutes les relations de chaque
+  image** avec des labels fins (sur l'objet en mouvement ou à l'arrêt, tient, proche), puis une relecture ciblée
+  des cas où un modèle entraîné en validation croisée contredit l'annotation.
+- **Architecture** : Mask R-CNN R50-FPN pré-entraîné et gelé ; tête HOI (≈ 866 k paramètres) qui fusionne les
+  features RoIAlign de la personne et de l'objet, 14 features géométriques, les **masques de la paire** et la
+  **pose de la personne** (Keypoint R-CNN, gelé lui aussi).
+- **Entraînement sur CPU** : les réseaux gelés sont exécutés une seule fois et leurs sorties mises en cache ;
+  entraîner la tête prend ensuite quelques secondes par epoch.
+- **Évaluation par relation** en validation croisée (5 blocs, 3 répétitions), avec une comparaison appariée à la
+  tête de base : masques et pose apportent **+6,6 points de F1** sur les relations.
 - **Démo** : script en ligne de commande et interface web Gradio, sur CPU, dans un conteneur Docker.
 
 ## Résultats
 
-Évaluation sur le jeu de test (156 images, 15 % du dataset). Deux façons de lire la sortie du modèle :
+Évaluation **par relation**, en validation croisée stratifiée en 5 blocs sur les 988 images : chaque image est
+prédite une seule fois, par un modèle qui ne l'a pas vue (dans les 4 blocs d'entraînement, 15 % des images servent
+à choisir l'epoch). On répète 3 fois avec des découpages différents, les mêmes pour toutes les variantes.
 
-- **TP (toutes paires)** : le modèle choisit lui-même la paire principale de l'image (la paire au plus fort score
-  *using* ou *passif*). La prédiction est correcte si c'est la paire annotée **et** que l'interaction est la bonne.
-  C'est le cas d'usage réel.
-- **BP (bonne paire)** : on regarde directement la prédiction du modèle pour la paire annotée. Mesure la qualité
-  de la classification de l'interaction seule.
+- **Rappel** : parmi les relations annotées *using* ou *passif*, part de celles dont la paire est détectée par
+  Mask R-CNN **et** classée dans la bonne classe.
+- **Précision** : parmi les relations prédites *using* ou *passif*, part de celles qui correspondent à une relation
+  annotée avec la bonne classe. Une vraie relation que l'annotateur aurait oubliée compte comme une erreur : la
+  précision est donc plutôt sous-estimée.
+- **F1 relations** : moyenne des F1 de *using* et de *passif*.
+- Les paires dont la personne fait moins de 50 px de haut ou l'objet moins de 20 px (racine de l'aire de la boîte)
+  sont ignorées, à l'entraînement comme à l'évaluation : 144 relations sur 1236, trop petites pour juger
+  ([détails](#annotation-et-dataset)). Les paires en double, c'est-à-dire la même personne ou le même objet
+  détecté deux fois, sont supprimées avant le calcul.
 
-Dans les deux cas, toutes les images comptent : si Mask R-CNN ne détecte pas la personne ou l'objet annoté,
-c'est une erreur.
+| Moyenne ± écart-type entre répétitions, en % | Tête de base | **+ masques + pose** | Écart |
+|---|---|---|---|
+| **F1 relations** | 62,2 ± 0,9 | **68,8 ± 1,1** | **+6,6** |
+| F1 relations — vélo | 58,8 ± 1,1 | 65,8 ± 1,3 | +7,0 |
+| F1 relations — skateboard | 63,2 ± 1,6 | 68,7 ± 1,2 | +5,5 |
+| F1 *using* | 79,3 ± 0,7 | 84,0 ± 0,5 | +4,7 |
+| F1 *passif* | 45,1 ± 1,3 | 53,5 ± 2,4 | +8,4 |
+| Précision | 71,9 ± 0,5 | 78,4 ± 1,3 | +6,5 |
+| Rappel | 73,5 ± 1,1 | 77,3 ± 0,8 | +3,8 |
+| Exactitude sur les relations détectées | 77,7 ± 1,2 | 81,8 ± 0,9 | +4,1 |
+| Relations dont la paire est détectée par Mask R-CNN | 94,5 | 94,5 | |
 
-| Moyenne ± écart-type sur 5 graines | Accuracy | F1 macro (using, passif) |
+La *tête de base* est celle de la première version (features RoIAlign de la personne et de l'objet, plus la
+géométrie). Le gain de F1 est de +5,8, +8,6 et +5,3 points sur les trois répétitions : il est stable, mais
+l'écart-type porte sur seulement 3 répétitions, ce qui reste une estimation grossière. Détail et autres variantes :
+[mask-r-cnn/results/v2/cv/README.md](mask-r-cnn/results/v2/cv/README.md).
+
+- **Suppression des paires en double** : sans elle, le F1 est de 61,2 (tête de base) et 67,0 (masques + pose). Le
+  rappel monte (76,2 et 80,4) mais la précision baisse (66,9 et 72,0), parce que la même relation est comptée deux
+  fois quand Mask R-CNN détecte deux fois la même personne.
+- **Modèle fourni** : `model/hoi_head_v2.pth` (3,5 Mo, masques + pose), entraîné sur 832 images, avec 147 images pour
+  choisir l'epoch (epoch 14) ; 9 images de démonstration sont tenues à l'écart. Sa performance se lit dans le
+  tableau ci-dessus (validation croisée) : les métriques de son propre jeu de validation servent à choisir
+  l'epoch, elles sont optimistes.
+
+<details>
+<summary>Ce qui a été testé d'autre (sur les données de la v1)</summary>
+
+Sur les 1033 images de la première version (une paire par image), en validation croisée, écart de F1 TP à la
+tête de base ([mask-r-cnn/results/cv/README.md](mask-r-cnn/results/cv/README.md)) :
+
+| Variante | Écart de F1 TP (points) |
+|---|---|
+| masques de la paire | +2,6 ± 2,6 |
+| pose (Keypoint R-CNN) | +2,4 ± 2,9 |
+| dropout 0,3 | +1,4 ± 1,0 |
+
+Dix variantes de régularisation et d'augmentation (dropout, weight decay, label smoothing, bruit sur les boîtes,
+flip approché, pondération des classes), mesurées sur 5 graines, n'ont donné aucun gain net : les écarts restent
+dans le bruit (≈ 3 points) et plusieurs sont négatifs
+([mask-r-cnn/results/experiences/README.md](mask-r-cnn/results/experiences/README.md)). La branche « boîte d'union
+de la paire » est implémentée mais n'a pas été évaluée jusqu'au bout.
+Constat tiré de ces essais : la tête ne manquait pas de régularisation, elle manquait d'information, d'où les
+masques et la pose.
+
+</details>
+
+<details>
+<summary>Version 1 : une seule paire annotée par image, définition « pieds sur les pédales »</summary>
+
+La première version du dataset (1033 images, `data/dataset.json`) ne contenait qu'une paire par image, et *using*
+y désignait les pieds sur les pédales ou sur la planche, ce qui laissait beaucoup de cas ambigus (cycliste arrêté
+les pieds au sol). Les chiffres ci-dessous portent sur cette tâche et **ne sont pas comparables** à ceux de la v2.
+
+Évaluation sur le jeu de test (156 images, 15 % du dataset), moyenne ± écart-type sur 5 graines
+([mask-r-cnn/results/seeds/summary.json](mask-r-cnn/results/seeds/summary.json)) :
+
+- **TP (toutes paires)** : le modèle choisit lui-même la paire principale de l'image. La prédiction est correcte
+  si c'est la paire annotée **et** que l'interaction est la bonne.
+- **BP (bonne paire)** : prédiction du modèle pour la paire annotée, sans tenir compte du choix de la paire.
+
+| | Accuracy | F1 macro (using, passif) |
 |---|---|---|
 | **TP — global** | **72,9 % ± 2,5** | **0,74 ± 0,03** |
 | TP — vélo | 61,9 % ± 1,8 | |
@@ -56,44 +131,85 @@ c'est une erreur.
 | BP — skateboard | 85,3 % ± 3,7 | |
 | Paire annotée détectée par Mask R-CNN | 95,4 % ± 2,0 | |
 
-Chaque graine change le split train / val / test et l'initialisation de la tête
-([mask-r-cnn/results/seeds/summary.json](mask-r-cnn/results/seeds/summary.json)).
-Les poids fournis dans `model/hoi_head.pth` correspondent au run de référence (graine 42) :
-70,5 % d'accuracy TP et 0,75 de F1 macro TP sur son jeu de test.
+Les poids de cette version sont dans `model/hoi_head.pth` (run de référence, graine 42 : 70,5 % d'accuracy TP et
+0,75 de F1 macro TP). `inference.load_model("model/hoi_head.pth")` les charge toujours.
 
-<p align="center">
-  <img src="mask-r-cnn/results/baseline/confusion_TP_test.png" alt="Matrices de confusion TP sur le jeu de test" width="900">
-</p>
+![Matrices de confusion TP sur le jeu de test](mask-r-cnn/results/baseline/confusion_TP_test.png)
 
-La colonne *non trouvée / not concerned* regroupe les images où le modèle n'a pas retenu la paire annotée
-(paire non détectée par Mask R-CNN, ou autre paire jugée principale). C'est la première source d'erreur,
-devant la confusion *using* / *passif*.
-
-<details>
-<summary>Courbes d'entraînement et matrices BP</summary>
-
-![Courbes d'entraînement](mask-r-cnn/results/baseline/training_curves.png)
-
-La loss de validation remonte dès les premières epochs : la tête sur-apprend vite sur 722 images d'entraînement.
-L'epoch retenue est celle qui maximise le F1 macro TP en validation (epoch 13 pour le run de référence).
-
-![Matrices de confusion BP](mask-r-cnn/results/baseline/confusion_BP_test.png)
+Le rapport de fin de TX ([archive/rapport_TX_HOI_2025.pdf](archive/rapport_TX_HOI_2025.pdf)) annonçait 60,1 % en TP
+(vélo 35 %, skateboard 74,6 %) et 75,2 % en BP. Ces chiffres ne sont pas directement comparables : ils étaient
+mesurés sur la validation, qui servait aussi à choisir l'epoch, sans compter les images sans détection ; et le code
+de l'époque contenait un bug : avec un batch de 4 images, les features RoI des images 2 à 4 étaient extraites sur
+la carte de features de la première image. Le code et les figures de 2025 sont conservés dans [archive/](archive/).
 
 </details>
 
+## Annotation et dataset
+
+Construit à partir de MS-COCO 2017 (images contenant au moins une personne et un vélo ou un skateboard). Les règles
+sont dans le [guide d'annotation](docs/guide_annotation.md) ; en résumé, on annote un **label fin**, regroupé en
+deux classes à l'entraînement :
+
+| Label fin | Classe | Sens |
+|---|---|---|
+| `sur_mouvement`, `sur_arret` | *using* | la personne est sur l'objet (roule, ou assise / à califourchon à l'arrêt) |
+| `tient`, `proche` | *passif* | à pied avec l'objet (le tient, le pousse, le porte) ou à côté |
+| `incertain` | ignoré | relation probable mais impossible à trancher |
+
+Toute paire non annotée est *not concerned*. Cette définition remplace celle de la v1 : être sur le vélo compte,
+les pieds sur les pédales n'importent plus. C'est aussi ce qui importe pour un véhicule autonome : une personne
+sur son vélo se comporte comme un cycliste, une personne qui le pousse comme un piéton.
+
+| | using | passif | incertain | total |
+|---|---|---|---|---|
+| Vélo | 349 | 136 | 46 | 531 |
+| Skateboard | 585 | 94 | 26 | 705 |
+| **Total** | 934 | 230 | 72 | **1236** |
+
+1082 images ont été examinées (les 1033 de la v1 et 49 images écartées à l'époque) : **988 sont utilisables**,
+94 ont été marquées inutilisables. 155 images ont au moins deux relations, 829 une seule, 4 aucune. La première
+passe a pris 4,4 s par image en médiane.
+
+- **Outil d'annotation** ([dataset_generation/annotation_app.py](dataset_generation/annotation_app.py), Gradio) :
+  toutes les instances COCO numérotées, une vignette par paire plausible, un clic par label. Chaque image est
+  sauvegardée en passant à la suivante, avec le temps passé.
+- **Relecture ciblée** ([mask-r-cnn/audit_v2.py](mask-r-cnn/audit_v2.py)) : un modèle entraîné en validation
+  croisée prédit chaque image sans l'avoir vue ; on relit celles où il contredit fortement l'annotation, où il voit
+  une relation non annotée, les `incertain` et les skateboards `sur_arret`. Sur 135 images relues : 105 inchangées,
+  21 passées en inutilisables, 9 modifiées. L'annotation d'origine est conservée à côté de la relecture dans le
+  fichier. Limite : relire d'après les désaccords du modèle peut rapprocher les labels de ses prédictions.
+- **Seuils de taille** : sur la première annotation, 52 % des relations avec une personne de moins de 50 px
+  étaient marquées `incertain`, et le modèle n'en classait correctement que 32 %. Ces paires ne sont pas
+  annotables de façon fiable, donc on les ignore (personne < 50 px de haut, objet < 20 px).
+- **Cohérence de l'annotateur** : une seule personne a annoté. L'outil permet de réannoter à l'aveugle une centaine
+  d'images pour mesurer l'accord avec soi-même (`--controle 100`) ; cette mesure n'a pas encore été faite.
+
+Les annotations sont dans [data/annotations_v2.json](data/annotations_v2.json) : pour chaque image, les relations
+(identifiants des annotations COCO de la personne et de l'objet, et label fin). Les boîtes et les masques ne sont
+pas dupliqués : `dataset_generation/prepare_v2.py` les récupère dans les annotations COCO (`data/coco_subset.json`,
+non versionné) et télécharge les images.
+
 <details>
-<summary>Comparaison avec les résultats du rapport de 2025</summary>
+<summary>Format d'une entrée</summary>
 
-Le rapport de fin de TX ([archive/rapport_TX_HOI_2025.pdf](archive/rapport_TX_HOI_2025.pdf)) annonçait 60,1 % en TP
-(vélo 35 %, skateboard 74,6 %) et 75,2 % en BP. Ces chiffres ne sont pas directement comparables :
+```json
+"000000132141": {
+  "statut": "annotee",
+  "paires": [
+    {"personne": 1228628, "objet": 638501,  "label": "sur_mouvement"},
+    {"personne": 1236681, "objet": 127438,  "label": "sur_mouvement"},
+    {"personne": 1300039, "objet": 1859781, "label": "incertain"}
+  ],
+  "commentaire": "",
+  "duree_s": 18.6,
+  "date": "2026-12-03T15:25:09"
+}
+```
 
-- ils étaient mesurés sur la validation, qui servait aussi à choisir l'epoch, et sans compter les images sans détection ;
-- le code de l'époque contenait un bug : avec un batch de 4 images, les features RoI des images 2 à 4 étaient
-  extraites sur la carte de features de la première image. Le modèle s'entraînait donc en grande partie sur
-  des features incohérentes.
-
-Après correction du bug et avec un protocole plus strict, l'accuracy TP sur vélo passe de 35 % à ~62 %.
-Le code et les figures de 2025 sont conservés dans [archive/](archive/).
+`personne` et `objet` sont les identifiants d'annotation COCO (boîte `[x, y, largeur, hauteur]` en pixels et
+polygones du masque dans `coco_subset.json`). Une image relue garde ses champs `paires_avant_relecture` et
+`statut_avant_relecture`. `statut` vaut `annotee` ou `inutilisable`.
+Le dataset de la v1 (une paire par image, masques compressés) reste dans [data/dataset.json](data/dataset.json).
 
 </details>
 
@@ -102,71 +218,47 @@ Le code et les figures de 2025 sont conservés dans [archive/](archive/).
 ```mermaid
 flowchart LR
     I[Image] --> M["Mask R-CNN R50-FPN<br/>pré-entraîné COCO, gelé"]
-    M -- "boîtes personnes<br/>(score > 0,5)" --> R["RoIAlign 7×7<br/>sur la FPN"]
-    M -- "boîtes vélos / skateboards" --> R
+    I --> K["Keypoint R-CNN<br/>pré-entraîné COCO, gelé"]
+    M -- "boîtes personnes, vélos,<br/>skateboards (score > 0,5)" --> R["RoIAlign 7×7<br/>sur la FPN"]
     R -- "[N_h, 256, 7, 7]" --> H["CNN personne<br/>256 → 128 → 32 → 8"]
     R -- "[N_o, 256, 7, 7]" --> O["CNN objet<br/>256 → 128 → 32 → 8"]
-    H --> P["toutes les paires N_h × N_o<br/>392 + 392 + 14 = 798"]
-    O --> P
+    M -- "masques personne et objet<br/>dans la boîte d'union, 2×32×32" --> MC["petit CNN<br/>→ 512"]
+    K -- "17 keypoints" --> PO["pose relative à la personne<br/>et à l'objet → 64"]
     G["14 features géométriques<br/>tailles, centres, distance, IoU"] --> P
-    P --> C["MLP 798 → 128 → 3"]
+    H --> P["toutes les paires N_h × N_o<br/>392 + 392 + 14 + 512 + 64 = 1374"]
+    O --> P
+    MC --> P
+    PO --> P
+    P --> C["MLP 1374 → 128 → 3"]
     C --> S["not concerned / using / passif"]
+    S --> N["seuils de taille<br/>suppression des paires en double"]
 ```
 
 - **Détection** : Mask R-CNN de torchvision (poids COCO), entièrement gelé. On garde les personnes, vélos et
   skateboards détectés avec un score > 0,5.
-- **Features visuelles** : RoIAlign multi-échelle sur la FPN pour chaque boîte, puis un petit CNN séparé pour
-  les personnes et pour les objets (l'interaction est asymétrique), aplati en 392 valeurs.
-- **Features géométriques** (14 par paire, boîtes normalisées) : largeur et hauteur de chaque boîte, centres,
-  vecteur et distance entre les centres, rapport des tailles, IoU.
-- **Classification** : un MLP classe chaque paire en 3 classes. La classe *not concerned* permet au modèle
-  de désigner lui-même la paire principale parmi toutes les combinaisons.
-- **Entraînement** : seule la paire correspondant à l'annotation (appariement par IoU > 0,5 sur les deux boîtes)
-  reçoit le label *using* ou *passif*, les autres paires sont *not concerned*. Entropie croisée pondérée
-  `[0,1 ; 0,5 ; 2,0]` contre le déséquilibre des classes, Adam (lr 5e-4), batch de 4 images.
+- **Features visuelles** : RoIAlign multi-échelle sur la FPN pour chaque boîte, puis un petit CNN séparé pour les
+  personnes et pour les objets (l'interaction est asymétrique), aplati en 392 valeurs.
+- **Masques de la paire** : les masques de la personne et de l'objet, rééchantillonnés dans la boîte qui englobe
+  la paire. Ils donnent la disposition fine (jambes de part et d'autre du cadre, pieds sur la planche) que les
+  boîtes ne voient pas.
+- **Pose** : les 17 keypoints de la personne (Keypoint R-CNN), exprimés relativement à sa boîte et à celle de
+  l'objet, avec leur confiance. Si la personne n'est pas retrouvée par Keypoint R-CNN, un indicateur le signale
+  (c'est le cas de 83 personnes détectées sur 4500 dans le cache de la v1).
+- **Features géométriques** (14 par paire, boîtes normalisées) : tailles, centres, vecteur et distance entre les
+  centres, rapport des tailles, IoU.
+- **Classification** : un MLP classe chaque paire en 3 classes. La classe *not concerned* permet au modèle de
+  désigner lui-même les paires en relation parmi toutes les combinaisons.
+- **Entraînement** : chaque paire détectée est appariée aux relations annotées (IoU > 0,5 sur les deux boîtes et
+  même type d'objet) et reçoit la classe de sa relation ; les autres paires sont *not concerned* ; les relations
+  `incertain` et les paires trop petites sont ignorées dans la loss. Entropie croisée pondérée `[0,1 ; 0,5 ; 2,0]`,
+  Adam (lr 5e-4), batch de 4 images, 50 epochs au plus, epoch choisie sur le F1 des relations en validation.
+- **Sortie** : seuils de taille, puis suppression des paires en double (deux paires dont la personne et l'objet se
+  recouvrent à plus de 80 % : on garde la plus probable).
 
-Code : [mask_rcnn.py](mask-r-cnn/mask_rcnn.py) (modèle), [hoi_head.py](mask-r-cnn/hoi_head.py) (tête HOI),
-[train_head.py](mask-r-cnn/train_head.py) (entraînement et évaluation).
+Code : [mask_rcnn.py](mask-r-cnn/mask_rcnn.py) (modèle et extraction des features),
+[hoi_head.py](mask-r-cnn/hoi_head.py) (tête HOI), [pair_utils.py](mask-r-cnn/pair_utils.py) (post-traitement),
+[train_v2.py](mask-r-cnn/train_v2.py) (entraînement et évaluation).
 Détail du fonctionnement de Mask R-CNN et du branchement de la tête : [docs/fonctionnement_mask_rcnn.md](docs/fonctionnement_mask_rcnn.md).
-
-## Dataset
-
-Construit à partir de MS-COCO 2017 (images contenant au moins une personne et un vélo ou un skateboard),
-avec un outil d'annotation développé pour le projet ([dataset_generation/](dataset_generation/)) :
-affichage des masques COCO, clic sur la personne et l'objet de la paire principale, choix de l'interaction,
-bouton pour passer les images ambiguës.
-
-| | using | passif | total |
-|---|---|---|---|
-| Vélo | 250 | 162 | 412 |
-| Skateboard | 549 | 72 | 621 |
-| **Total** | 799 | 234 | **1033** |
-
-Une seule paire annotée par image. Le fichier [data/dataset.json](data/dataset.json) (2,7 Mo) contient pour chaque
-image l'URL COCO, les masques compressés et les boîtes de la personne et de l'objet, et le label ; les images
-(163 Mo) se retéléchargent en une minute.
-
-<details>
-<summary>Format d'une entrée</summary>
-
-```json
-"000000162858": {
-  "id_image": "000000162858",
-  "nom_image": "000000162858.jpg",
-  "chemin_image": "raw_images/000000162858.jpg",
-  "url_coco": "http://images.cocodataset.org/val2017/000000162858.jpg",
-  "type_image": "bicycle",
-  "masques": {
-    "person":  [{"mask": {"compressed_data": "...", "shape": [...]}, "_mask_encoding": "compressed", "bbox": [x, y, w, h]}],
-    "bicycle": [{"mask": {"compressed_data": "...", "shape": [...]}, "_mask_encoding": "compressed", "bbox": [x, y, w, h]}]
-  },
-  "label": "using"
-}
-```
-
-Boîtes au format COCO `[x, y, largeur, hauteur]`, normalisées entre 0 et 1.
-
-</details>
 
 ## Démarrage rapide
 
@@ -180,15 +272,17 @@ cd HOI-interactions_pietons
 docker build -t hoi-pietons .
 
 # Démo en ligne de commande sur les images d'exemple -> images annotées dans outputs/
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/workspace hoi-pietons \
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/workspace hoi-pietons \
     python mask-r-cnn/demo.py examples/*.jpg --out outputs
 
 # Interface web, puis ouvrir http://localhost:7860
-docker run --rm --user "$(id -u):$(id -g)" -p 7860:7860 -v "$PWD":/workspace hoi-pietons \
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -p 7860:7860 -v "$PWD":/workspace hoi-pietons \
     python mask-r-cnn/app.py
 ```
 
-Au premier lancement, torchvision télécharge les poids COCO de Mask R-CNN (170 Mo, mis en cache dans `.cache/`).
+Au premier lancement, torchvision télécharge les poids COCO de Mask R-CNN (170 Mo) et de Keypoint R-CNN (226 Mo),
+mis en cache dans `.cache/`. Ensuite, l'analyse d'une image prend environ 3 s sur un CPU à 16 cœurs (mesuré sur
+3 images).
 Le repo contient aussi une configuration [devcontainer](.devcontainer/devcontainer.json) pour VS Code.
 
 ### Sans Docker
@@ -202,56 +296,72 @@ pip install -r requirements.txt
 python mask-r-cnn/demo.py examples/*.jpg --out outputs
 ```
 
-### Réentraîner et évaluer
+### Annoter, réentraîner et évaluer
 
 ```bash
-python dataset_generation/download_images.py      # 1033 images COCO -> data/raw_images/ (~1 min)
-python mask-r-cnn/cache_features.py               # passe Mask R-CNN une fois (~26 min sur CPU 16 cœurs)
-python mask-r-cnn/train_head.py --config mask-r-cnn/configs/baseline.json   # ~6 min pour 100 epochs
-python mask-r-cnn/run_seeds.py                    # 5 graines, moyenne et écart-type
+python dataset_generation/prepare_v2.py      # annotations COCO (242 Mo) et images (~490 Mo) -> data/
+python mask-r-cnn/cache_v2.py                # Mask R-CNN et Keypoint R-CNN, une seule passe (~1 h sur CPU)
+
+# validation croisée (3 répétitions par défaut) : tête de base, puis masques + pose, puis tableau comparatif
+python mask-r-cnn/train_v2.py
+python mask-r-cnn/train_v2.py --config mask-r-cnn/configs/a3/masques_pose.json
+python mask-r-cnn/train_v2.py --compare
+
+# modèle final -> model/hoi_head_v2.pth et model/hoi_head_v2.json
+python mask-r-cnn/train_v2.py --final --config mask-r-cnn/configs/a3/masques_pose.json \
+    --exclude mask-r-cnn/configs/demo_images.json
 ```
 
-`train_head.py` écrit les poids dans `model/hoi_head.pth` et les métriques, courbes et matrices de confusion dans
-`mask-r-cnn/results/baseline/`. Les hyperparamètres se règlent dans le fichier de config JSON.
+Le fichier `.json` écrit à côté des poids contient la configuration de la tête et des post-traitements ; la démo le
+lit pour reconstruire le même modèle. L'outil d'annotation et la relecture sont décrits dans le
+[guide d'annotation](docs/guide_annotation.md). Les scripts de la v1 (`cache_features.py`, `train_head.py`,
+`run_seeds.py`) fonctionnent toujours sur `data/dataset.json`.
 
 ## Limites et pistes
 
-- **Choix de la paire principale** : c'est la première source d'erreur. Quand plusieurs personnes et plusieurs objets
-  sont proches, le modèle peut associer la mauvaise personne à l'objet (ci-dessous à gauche : trois paires à ~100 %
-  *passif*, la mauvaise est retenue).
-- **Détection** : environ 5 % des paires annotées ne sont pas détectées par Mask R-CNN (skateboard vu du dessus ou
-  de profil, objet très petit) ; la tête HOI ne peut alors rien prédire.
-- **Données** : peu d'exemples *passif* en skateboard (72), annotations parfois ambiguës (cycliste à l'arrêt les
-  pieds au sol), une seule paire annotée par image.
-- **Sur-apprentissage** : la meilleure epoch arrive tôt (entre 5 et 13 selon la graine).
+- **Classe *passif*** : c'est le point faible. F1 de 53,5 contre 84,0 pour *using*, avec seulement 230 relations
+  *passif* dans le dataset ; précision et rappel de cette classe tournent autour de 54 %.
+- **Vélo plus difficile que skateboard** : F1 de 65,8 contre 68,7, et surtout 73,0 % d'exactitude sur les relations
+  détectées contre 88,1 %. Distinguer un cycliste arrêté d'une personne qui pousse son vélo reste délicat.
+- **Détection** : 5,5 % des relations *using* ou *passif* (au-dessus des seuils de taille) ne sont pas détectées
+  par Mask R-CNN (skateboard vu du dessus ou de profil, objet très petit) ; la tête ne peut alors rien prédire.
+- **Fausses détections et relations parasites** : la tête fait confiance aux détections de Mask R-CNN. Ci-dessous à
+  gauche, un « vélo » détecté à tort (le blob orange) reçoit 92 % de *passif*. À droite, une relation à 52 % relie le
+  skateur à une planche très éloignée.
+- **Annotation** : un seul annotateur, accord avec soi-même non mesuré, quelques cas ambigus restants (skateur
+  assis à côté de sa planche, cycliste à califourchon). Les paires de petite taille sont ignorées plutôt que prédites.
+- **Taille des données** : 988 images ; la meilleure epoch arrive tôt et la tête sur-apprend ensuite (l'epoch
+  retenue du modèle final est la 14e sur 50).
 
-| Mauvaise paire retenue | Skateboard vu du dessus |
+| Fausse détection d'un vélo | Relation parasite |
 |---|---|
-| ![](docs/images/limite_choix_paire.jpg) | ![](docs/images/limite_vue_dessus.jpg) |
+| ![](docs/images/skate_passif.jpg) | ![](docs/images/multi_129648.jpg) |
 
-Pistes : régularisation de la tête (dropout, weight decay, tête plus légère), augmentation des données (flip
-horizontal mis en cache), réannotation des cas ambigus côté vélo, annotation de toutes les paires d'une image,
-fine-tuning partiel de Mask R-CNN.
+Pistes : mesurer la cohérence de l'annotateur, annoter davantage d'exemples *passif*, fine-tuning partiel de Mask R-CNN
+(les détections manquées et les fausses détections viennent de lui), évaluer la branche « boîte d'union », puis
+déployer la démo en ligne.
 
 ## Structure du repo
 
 ```
 ├── mask-r-cnn/
-│   ├── mask_rcnn.py          # Mask R-CNN + extraction des features RoI + tête HOI
-│   ├── hoi_head.py           # tête HOI (CNN personne / objet, features géométriques, MLP)
-│   ├── custom_dl.py          # dataset PyTorch et appariement prédictions / annotations
-│   ├── cache_features.py     # pré-calcul des sorties de Mask R-CNN
-│   ├── train_head.py         # entraînement et évaluation de la tête HOI
-│   ├── run_seeds.py          # évaluation sur plusieurs graines
+│   ├── mask_rcnn.py          # Mask R-CNN + extraction des features RoI, des masques de paires et de la pose
+│   ├── hoi_head.py           # tête HOI (CNN personne / objet, géométrie, masques, pose, MLP)
+│   ├── pair_utils.py         # seuils de taille et suppression des paires en double
+│   ├── cache_v2.py           # pré-calcul des sorties des réseaux gelés (dataset v2)
+│   ├── train_v2.py           # entraînement, validation croisée, modèle final (dataset v2)
+│   ├── audit_v2.py           # liste de relecture des annotations
 │   ├── inference.py          # prédiction et affichage
 │   ├── demo.py, app.py       # démo en ligne de commande et interface Gradio
-│   ├── configs/, results/    # configuration et résultats de référence
+│   ├── cache_features.py, cache_extra.py, train_head.py, run_seeds.py, cv_eval.py,
+│   │   audit_labels.py, compare_experiences.py   # pipeline et expériences de la v1
+│   ├── configs/, results/    # configurations et résultats (v1 et v2)
 │   └── fonctionnement_mask_rcnn/   # exploration de l'architecture Mask R-CNN
-├── dataset_generation/       # outil d'annotation et téléchargement des images
-├── data/dataset.json         # annotations (1033 images)
-├── model/hoi_head.pth        # poids de la tête HOI (3 Mo)
+├── dataset_generation/       # annotation v2, préparation des données, outil de la v1
+├── data/                     # annotations_v2.json (v2), dataset.json (v1)
+├── model/                    # hoi_head_v2.pth + .json (3,5 Mo), hoi_head.pth (v1)
 ├── examples/                 # images d'exemple (COCO, licences CC)
-├── docs/                     # notes d'architecture, images du README, script du GIF
+├── docs/                     # guide d'annotation, notes d'architecture, images du README, script du GIF
 └── archive/                  # rapport de 2025, ancien pipeline, phase de perception Detectron2
 ```
 
@@ -262,8 +372,9 @@ Projet réalisé en 2025 dans le cadre d'une TX (projet de recherche d'un semest
 Le projet est parti d'un besoin de perception pour un véhicule autonome (association Utonome) avant de se
 recentrer sur la détection d'interactions ; cette première phase (segmentation panoptique avec Detectron2,
 nœud ROS 2) est archivée dans [archive/perception_detectron2/](archive/perception_detectron2/).
-Le code a été repris en 2026 : correction du bug de batch, entraînement sur cache, nouveau protocole
-d'évaluation, démo.
+Le code a été repris en 2026 par Bastien Béghin : correction du bug de batch, entraînement sur cache, nouveau
+protocole d'évaluation, démo, puis nouvelle définition des classes, annotation de toutes les relations,
+masques et pose.
 
 Images : [MS-COCO](https://cocodataset.org) (annotations sous licence CC BY 4.0, images sous la licence Flickr
 de chaque photo). Code sous licence MIT (voir [LICENSE](LICENSE)).
@@ -273,14 +384,18 @@ de chaque photo). Code sous licence MIT (voir [LICENSE](LICENSE)).
 ## English summary
 
 Human-object interaction (HOI) detection built on top of Mask R-CNN. A frozen COCO-pretrained Mask R-CNN
-(torchvision, R50-FPN) detects people, bicycles and skateboards; a lightweight HOI head (~771k parameters)
-combines RoIAlign features of each person / object pair with 14 geometric features and classifies every pair as
-*using*, *passive* or *not concerned*. The model is trained on a custom dataset of 1,033 COCO images annotated
-with a purpose-built annotation tool.
+(torchvision, R50-FPN) detects people, bicycles and skateboards; a lightweight HOI head (~866k parameters)
+classifies every (person, object) pair as *using* (the person is on the object), *passive* (walking with it,
+holding it, standing next to it) or *not concerned*, and returns all the relations of an image. The head combines
+RoIAlign features of the person and the object, geometric features, the masks of the pair and the person's pose
+(frozen Keypoint R-CNN).
 
-Because the detector is frozen, its outputs are cached once, which makes training the head fast on CPU
-(~4 s per epoch). On a held-out test set (5 seeds), the model picks the right pair and the right interaction in
-72.9 % ± 2.5 of images (macro F1 0.74), and classifies the annotated pair correctly in 79.7 % ± 4.2 of images.
-A command-line demo and a Gradio web app run on CPU in Docker (see *Démarrage rapide*).
+The model is trained on a custom dataset of 988 COCO images and 1,236 relations, annotated with a purpose-built tool
+and a written guideline, then partly re-reviewed where a cross-validated model strongly disagreed with the labels.
+Because the detectors are frozen, their outputs are cached once, which makes training the head fast on CPU.
+In 5-fold cross-validation (3 repetitions, per-relation evaluation), adding masks and pose to the baseline head
+improves the relation F1 from 62.2 to 68.8 (+6.6 points; +5.8, +8.6 and +5.3 over the three repetitions).
+The weakest class is *passive* (F1 53.5, 230 examples). A command-line demo and a Gradio web app run on CPU in
+Docker (see *Démarrage rapide*).
 
 Semester research project at UTC, by Bastien Béghin and Oscar Letulier, supervised by Julien Moreau (Heudiasyc lab).

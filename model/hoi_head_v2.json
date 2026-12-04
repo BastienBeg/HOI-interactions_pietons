@@ -1,0 +1,32 @@
+{
+  "dropout": 0.0,
+  "use_union": false,
+  "use_masks": true,
+  "use_pose": true,
+  "min_person_px": 50,
+  "min_object_px": 20,
+  "pair_nms_overlap": 0.8,
+  "score_thresh": 0.5,
+  "classes": [
+    "not concerned",
+    "using",
+    "passif"
+  ],
+  "class_mapping": {
+    "sur_mouvement": 1,
+    "sur_arret": 1,
+    "tient": 2,
+    "proche": 2,
+    "incertain": -100
+  },
+  "entrainement": {
+    "seed": 42,
+    "epoch": 14,
+    "epochs_max": 50,
+    "n_train": 832,
+    "n_val": 147,
+    "n_exclues_demo": 9,
+    "threads": 12,
+    "cache": "data/cache/features_v2.pt"
+  }
+}

@@ -5,10 +5,11 @@ labels fins du guide docs/guide_annotation.md).
 Pour chaque image annotée : détections et features de Mask R-CNN (comme cache_features.py), informations
 complémentaires (comme cache_extra.py : boîtes d'union, masques des paires, keypoints) et relations annotées
 (boîtes COCO normalisées, catégorie de l'objet, label fin).
-Les images déjà présentes dans les caches v1 (features.pt, features_extra.pt) sont reprises telles quelles
-(même modèle, mêmes images) ; seules les nouvelles images passent dans les réseaux.
+Si les caches v1 (features.pt, features_extra.pt) existent, leurs images sont reprises telles quelles (même
+modèle, mêmes images) et seules les nouvelles passent dans les réseaux ; sinon tout est calculé ici
+(~1 s par image sur CPU pour Mask R-CNN, autant pour Keypoint R-CNN).
 
-Usage (depuis la racine du repo, après cache_features.py et cache_extra.py) :
+Usage (depuis la racine du repo, après prepare_v2.py et l'annotation) :
     python mask-r-cnn/cache_v2.py
 """
 import argparse
@@ -23,8 +24,7 @@ from torchvision.models.detection import KeypointRCNN_ResNet50_FPN_Weights, keyp
 from torchvision.transforms.functional import to_tensor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cache_extra import match_keypoints  # noqa: E402
-from mask_rcnn import MaskRCNNWithHOI  # noqa: E402
+from mask_rcnn import MaskRCNNWithHOI, match_keypoints  # noqa: E402
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(REPO_ROOT, "data")
@@ -49,6 +49,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", default=os.path.join(DATA, "cache", "features_v2.pt"))
     parser.add_argument("--threads", type=int, default=os.cpu_count())
+    parser.add_argument("--limit", type=int, default=0, help="seulement les N premières images (test)")
+    parser.add_argument("--sans-cache-v1", action="store_true", help="recalcule tout, sans réutiliser les caches v1")
     args = parser.parse_args()
     torch.set_num_threads(args.threads)
 
@@ -56,22 +58,25 @@ def main():
         annotations = json.load(f)["images"]
     with open(os.path.join(DATA, "coco_subset.json")) as f:
         subset = json.load(f)
-    base = torch.load(os.path.join(DATA, "cache", "features.pt"))
-    extra = torch.load(os.path.join(DATA, "cache", "features_extra.pt"))
-    cached = {r["image_id"]: {**r, **e} for r, e in zip(base["records"], extra["records"])}
+    # caches v1 (facultatifs) : s'ils existent, leurs images sont reprises telles quelles
+    v1_base, v1_extra = (os.path.join(DATA, "cache", f) for f in ("features.pt", "features_extra.pt"))
+    cached, score_thresh = {}, 0.5
+    if os.path.exists(v1_base) and os.path.exists(v1_extra) and not args.sans_cache_v1:
+        base, extra = torch.load(v1_base), torch.load(v1_extra)
+        score_thresh = base["score_thresh"]
+        cached = {r["image_id"]: {**r, **e} for r, e in zip(base["records"], extra["records"])}
 
     model = kp_model = None
     records, n_new, start = [], 0, time.time()
-    for image_id, ann in sorted(annotations.items()):
-        if ann["statut"] != "annotee":
-            continue
+    todo = [(k, a) for k, a in sorted(annotations.items()) if a["statut"] == "annotee"]
+    for image_id, ann in (todo[:args.limit] if args.limit else todo):
         if image_id in cached:
             c = cached[image_id]
             feats = {k: c[k] for k in ('h_feats', 'o_feats', 'h_boxes', 'o_boxes', 'o_labels',
                                        'union_feats', 'pair_masks', 'kp', 'kp_found')}
         else:
             if model is None:
-                model = MaskRCNNWithHOI(score_thresh=base["score_thresh"]).eval()
+                model = MaskRCNNWithHOI(score_thresh=score_thresh).eval()
                 kp_model = keypointrcnn_resnet50_fpn(weights=KeypointRCNN_ResNet50_FPN_Weights.DEFAULT).eval()
             image = to_tensor(Image.open(os.path.join(DATA, "raw_images", f"{image_id}.jpg")).convert("RGB"))
             with torch.no_grad():
@@ -85,7 +90,7 @@ def main():
         records.append({'image_id': image_id, 'source': subset[image_id]['source'],
                         'relations': relations_of(subset[image_id], ann), **feats})
 
-    torch.save({'annotations': 'data/annotations_v2.json', 'score_thresh': base['score_thresh'],
+    torch.save({'annotations': 'data/annotations_v2.json', 'score_thresh': score_thresh,
                 'records': records}, args.out)
     print(f"{len(records)} images ({n_new} nouvelles, {time.time() - start:.0f} s) -> {args.out} "
           f"({os.path.getsize(args.out) / 1e6:.0f} Mo)")

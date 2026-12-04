@@ -23,6 +23,8 @@ Usage (depuis la racine du repo, après cache_v2.py) :
     python mask-r-cnn/train_v2.py --config mask-r-cnn/configs/a3/masques.json
     python mask-r-cnn/train_v2.py --config ... --rep 1                     # une seule répétition (parallélisation)
     python mask-r-cnn/train_v2.py --compare                                # tableau comparatif
+    python mask-r-cnn/train_v2.py --final --config mask-r-cnn/configs/a3/masques_pose.json \\
+        --exclude mask-r-cnn/configs/demo_images.json                      # modèle final -> model/hoi_head_v2.pth
 Sorties : mask-r-cnn/results/v2/cv/<nom>/ (summary.json, relations.csv : probabilités de chaque relation).
 """
 import argparse
@@ -40,6 +42,7 @@ import torch
 from torchvision.ops import box_iou
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pair_utils import PAIR_NMS_OVERLAP, pair_nms, too_small  # noqa: E402
 from train_head import (DEFAULT_CONFIG, REPO_ROOT, fit, head_forward, stratified_folds,  # noqa: E402
                         stratified_split)
 
@@ -81,14 +84,6 @@ def match_relations(rec):
     return out
 
 
-def too_small(h_box, o_box, size, config):
-    """Personne moins haute que min_person_px, ou objet de taille (racine de l'aire) < min_object_px."""
-    W, H = size
-    h_height = (h_box[..., 3] - h_box[..., 1]) * H
-    o_size = ((o_box[..., 2] - o_box[..., 0]) * W * (o_box[..., 3] - o_box[..., 1]) * H).clamp(min=0).sqrt()
-    return (h_height < config['min_person_px']) | (o_size < config['min_object_px'])
-
-
 def load_v2(config):
     records = torch.load(os.path.join(REPO_ROOT, config['cache_file']))['records']
     with open(os.path.join(REPO_ROOT, "data", "coco_subset.json")) as f:
@@ -98,13 +93,15 @@ def load_v2(config):
         size = sizes[rec['image_id']]
         rec['has_pairs'] = len(rec['h_boxes']) > 0 and len(rec['o_boxes']) > 0
         rec['rel_idx'] = match_relations(rec)
-        rec['rel_small'] = [bool(too_small(torch.tensor(r['h_box']), torch.tensor(r['o_box']), size, config))
+        rec['rel_small'] = [bool(too_small(torch.tensor(r['h_box']), torch.tensor(r['o_box']), size,
+                                       config['min_person_px'], config['min_object_px']))
                             for r in rec['relations']]
         rec['rel_class'] = [IGNORE if small else mapping[r['label']]
                             for r, small in zip(rec['relations'], rec['rel_small'])]
         n_o = len(rec['o_boxes'])
         rec['pair_small'] = too_small(rec['h_boxes'].repeat_interleave(n_o, dim=0),
-                                      rec['o_boxes'].repeat(len(rec['h_boxes']), 1), size, config)
+                                      rec['o_boxes'].repeat(len(rec['h_boxes']), 1), size,
+                                      config['min_person_px'], config['min_object_px'])
         targets = torch.zeros(len(rec['h_boxes']) * n_o, dtype=torch.long)
         targets[rec['pair_small']] = IGNORE
         for k, c in zip(rec['rel_idx'], rec['rel_class']):
@@ -124,42 +121,6 @@ def targets_v2(rec):
 
 # ----------------------------------------------------------------------------- évaluation
 
-PAIR_NMS_OVERLAP = 0.8
-
-
-def overlap_min(a, b):
-    """Recouvrement rapporté à la plus petite des deux boîtes : vaut 1 si une boîte est incluse dans l'autre."""
-    lt = torch.max(a[:, None, :2], b[None, :, :2])
-    rb = torch.min(a[:, None, 2:], b[None, :, 2:])
-    inter = (rb - lt).clamp(min=0).prod(dim=2)
-    area = lambda x: (x[:, 2:] - x[:, :2]).clamp(min=0).prod(dim=1)  # noqa: E731
-    return inter / torch.min(area(a)[:, None], area(b)[None, :]).clamp(min=1e-9)
-
-
-def pair_nms(rec, probs, pred):
-    """
-    Suppression des paires en double : quand Mask R-CNN détecte deux fois la même personne (ou le même objet),
-    la relation apparaît sur deux paires presque identiques. Parmi les paires prédites using / passif, on garde
-    la plus probable et on remet à not concerned celles dont la personne ET l'objet la recouvrent à plus de 80 %
-    (recouvrement rapporté à la plus petite boîte : une détection partielle, le haut du corps par exemple,
-    est incluse dans la détection complète mais leur IoU reste faible).
-    """
-    pred = pred.clone()
-    n_o = len(rec['o_boxes'])
-    cand = [k for k in range(len(pred)) if pred[k] != 0]
-    cand.sort(key=lambda k: -float(probs[k, 1:].max()))
-    iou_h = overlap_min(rec['h_boxes'], rec['h_boxes'])
-    iou_o = overlap_min(rec['o_boxes'], rec['o_boxes'])
-    kept = []
-    for k in cand:
-        if any(iou_h[k // n_o, j // n_o] > PAIR_NMS_OVERLAP and iou_o[k % n_o, j % n_o] > PAIR_NMS_OVERLAP
-               for j in kept):
-            pred[k] = 0
-        else:
-            kept.append(k)
-    return pred
-
-
 @torch.no_grad()
 def predict_v2(head, records, criterion=None):
     """
@@ -176,7 +137,7 @@ def predict_v2(head, records, criterion=None):
                 losses.append(criterion(logits, rec['targets']).item())
             probs = torch.softmax(logits, dim=1)
             pred_raw = probs.argmax(dim=1)
-            pred = pair_nms(rec, probs, pred_raw)
+            pred = pair_nms(rec['h_boxes'], rec['o_boxes'], probs, pred_raw)
         matched = set(k for k in rec['rel_idx'] if k != -1)
         start = len(rels)
         for r, k, c in zip(rec['relations'], rec['rel_idx'], rec['rel_class']):
@@ -277,6 +238,49 @@ def run(overrides, name, reps, folds, epochs):
     merge(name)
 
 
+def train_final(overrides, exclude, epochs, seed, weights_out):
+    """
+    Modèle final : entraîné sur toutes les images annotées sauf `exclude` (images de démonstration).
+    85 % pour l'entraînement, 15 % pour choisir l'epoch (F1 relations). Enregistre les poids et, à côté,
+    la configuration de la tête et des post-traitements (lue par inference.load_model).
+    Les métriques enregistrées sont celles de validation, utilisées pour choisir l'epoch : elles sont
+    optimistes. L'estimation de performance à citer est celle de la validation croisée (run).
+    """
+    config = dict(V2_CONFIG, **overrides, num_epochs=epochs)
+    records = load_v2(config)
+    demo = [r for r in records if r['image_id'] in exclude]
+    records = [r for r in records if r['image_id'] not in exclude]
+    random.seed(seed)
+    torch.manual_seed(seed)
+    train, val, _ = stratified_split(records, [0.85, 0.15, 0.0], seed)
+    print(f"{len(train)} images d'entraînement, {len(val)} de validation, {len(demo)} de démonstration (exclues)")
+    head, best, history = fit(train, val, config, verbose=True, targets_fn=targets_v2, eval_fn=evaluate_v2,
+                              select="F1_rel_global", log_prefixes=('F1_rel', 'rappel', 'precision'))
+    out_dir = os.path.join(REPO_ROOT, "mask-r-cnn", "results", "v2", "final")
+    os.makedirs(out_dir, exist_ok=True)
+    weights_path = os.path.join(REPO_ROOT, weights_out)
+    os.makedirs(os.path.dirname(weights_path), exist_ok=True)
+    torch.save(head.state_dict(), weights_path)
+    model_config = {
+        'dropout': config['dropout'], 'use_union': config['use_union'], 'use_masks': config['use_masks'],
+        'use_pose': config['use_pose'], 'min_person_px': config['min_person_px'],
+        'min_object_px': config['min_object_px'], 'pair_nms_overlap': PAIR_NMS_OVERLAP, 'score_thresh': 0.5,
+        'classes': ['not concerned', 'using', 'passif'], 'class_mapping': MAPPING,
+        'entrainement': {'seed': seed, 'epoch': best['epoch'], 'epochs_max': epochs, 'n_train': len(train),
+                         'n_val': len(val), 'n_exclues_demo': len(demo), 'threads': torch.get_num_threads(),
+                         'cache': config['cache_file']}}
+    with open(os.path.splitext(weights_path)[0] + ".json", "w") as f:
+        json.dump(model_config, f, indent=2, ensure_ascii=False)
+    pd.DataFrame(history).to_csv(os.path.join(out_dir, "training_metrics.csv"), index=False)
+    summary = {'config': model_config, 'val_epoch_choisie': best,
+               'note': "métriques de validation, optimistes (elles servent à choisir l'epoch)"}
+    if demo:
+        summary['images_demo'] = evaluate_v2(head, demo)
+    with open(os.path.join(out_dir, "metrics.json"), "w") as f:
+        json.dump(summary, f, indent=2)
+    print(f"epoch retenue {best['epoch']} : F1 relations val {best['F1_rel_global']:.3f}  -> {weights_out}")
+
+
 def merge(name):
     """Regroupe les répétitions enregistrées dans summary.json et relations.csv."""
     out_dir = os.path.join(OUT_ROOT, name)
@@ -335,8 +339,18 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", type=int, default=50)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--compare", action="store_true")
+    parser.add_argument("--final", action="store_true",
+                        help="entraîne le modèle final (poids dans --weights-out) au lieu de la validation croisée")
+    parser.add_argument("--exclude", help="JSON {\"images\": [...]} : images exclues de l'entraînement final")
+    parser.add_argument("--weights-out", default="model/hoi_head_v2.pth")
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
-    if args.compare:
+    if args.final:
+        overrides = json.load(open(args.config)) if args.config else {}
+        exclude = set(json.load(open(args.exclude))["images"]) if args.exclude else set()
+        torch.set_num_threads(args.threads)
+        train_final(overrides, exclude, args.epochs, args.seed, args.weights_out)
+    elif args.compare:
         compare()
     else:
         overrides = {}

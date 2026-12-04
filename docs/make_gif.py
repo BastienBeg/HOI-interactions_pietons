@@ -1,6 +1,6 @@
 """
 Génère l'animation du README (docs/images/demo.gif) à partir des images de examples/ :
-pour chaque image, image brute -> détections Mask R-CNN -> paire principale et interaction.
+pour chaque image, image brute -> détections Mask R-CNN -> relations prédites (interaction de chaque paire).
 
 Usage (depuis la racine du repo) :
     python docs/make_gif.py
@@ -14,9 +14,9 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO_ROOT, "mask-r-cnn"))
 from inference import _font, draw, load_model, predict  # noqa: E402
 
-EXAMPLES = ["velo_using", "skate_using", "velo_passif", "skate_passif"]
+EXAMPLES = ["velo_using", "skate_using", "limite_choix_paire", "multi_216930"]
 SIZE = (560, 420)
-STEPS = [("1. image", 900), ("2. détections Mask R-CNN", 900), ("3. paire principale + interaction", 2200)]
+STEPS = [("1. image", 900), ("2. détections Mask R-CNN", 900), ("3. relations prédites", 2400)]
 
 
 def fit(img):
@@ -40,8 +40,8 @@ def main():
     for name in EXAMPLES:
         image = Image.open(os.path.join(REPO_ROOT, "examples", f"{name}.jpg")).convert("RGB")
         result = predict(model, image)
-        detections_only = dict(result, pairs=[])  # boîtes des personnes / objets, sans la tête HOI
-        for (label, duration), img in zip(STEPS, (image, draw(image, detections_only), draw(image, result))):
+        detections_only = dict(result, relations=[])  # boîtes des personnes / objets, sans la tête HOI
+        for (label, duration), img in zip(STEPS, (image, draw(image, detections_only, banner=False), draw(image, result))):
             frames.append(caption(fit(img), label))
             durations.append(duration)
 

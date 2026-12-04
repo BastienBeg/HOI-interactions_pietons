@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 from torchvision.models.detection import maskrcnn_resnet50_fpn, MaskRCNN_ResNet50_FPN_Weights
-from torchvision.ops import MultiScaleRoIAlign, roi_align
+from torchvision.ops import MultiScaleRoIAlign, box_iou, roi_align
 from typing import Dict, List, Optional
 import hoi_head
 
@@ -35,6 +35,24 @@ def pair_mask_maps(masks, h_idx, o_idx, boxes, size=32):
         rois = torch.cat([idx.unsqueeze(1).float(), union], dim=1)  # (indice du masque, x1, y1, x2, y2)
         out.append(roi_align(masks, rois, output_size=size, sampling_ratio=2, aligned=True))
     return torch.cat(out, dim=1)
+
+
+def match_keypoints(person_boxes, kp_out, size):
+    """Keypoints de chaque personne de Mask R-CNN : détection de Keypoint R-CNN de meilleure IoU (> 0,5)."""
+    h, w = size
+    kp = torch.zeros(len(person_boxes), 17, 3)
+    found = torch.zeros(len(person_boxes), dtype=torch.bool)
+    if len(person_boxes) and len(kp_out['boxes']):
+        iou = box_iou(person_boxes, kp_out['boxes'])
+        best, j = iou.max(dim=1)
+        for i in range(len(person_boxes)):
+            if best[i] > 0.5:
+                pts = kp_out['keypoints'][j[i]]
+                kp[i, :, 0] = pts[:, 0] / w
+                kp[i, :, 1] = pts[:, 1] / h
+                kp[i, :, 2] = kp_out['keypoints_scores'][j[i]]
+                found[i] = True
+    return kp, found
 
 
 class MaskRCNNWithHOI(nn.Module):
